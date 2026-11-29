@@ -225,13 +225,13 @@
     "ts": 1795854275045
   },
   {
-    "id": "mx06blaln86p",
-    "text": "Finally Added (36) WX Spare Chassis icon bug(?) that confirmed to occur on PC and Mobile. Scans the map for existing chassis after interaction with Celestial Portal (swapping to another character, changing skill tree then back to WX) with Remote Transfer ability",
-    "ts": 1795856045709
+    "id": "mx13h7fffs7d",
+    "text": "Fixed (T4) mistakenly tagged to save despite being a Test server cmd",
+    "ts": 1795911735003
   },
   {
-    "id": "mx13h7fffs7d",
-    "text": "Fixed (T4) mistakenly tagged to save",
-    "ts": 1795911735003
+    "id": "mx14vjnbm0cb",
+    "text": "Finally Added (36) WX Backup Chassis icon bug(?) that is confirmed to occur on PC and Mobile. Scans the map for existing chassis after interaction with Celestial Portal (swapping to another character, changing skill tree then back to WX) with Remote Transfer ability. The real working cmd this time",
+    "ts": 1795914083644
   }
 ]
