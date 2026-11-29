@@ -980,6 +980,19 @@
     ]
   },
   {
+    "id": "clip-mx0677t2-gl7nd",
+    "number": "36",
+    "label": "WX MARK EXISTING BACKUP CHASSIS AFTER CELESTIAL PORTAL",
+    "parts": [
+      {
+        "id": "part-mx0677t2-9gutn",
+        "mode": "remote",
+        "text": "local I={} for _,e in pairs(Ents) do if e.prefab==[[wx78_backupbody_globalicon]] then local q=e.entity:GetParent() if q then I[q]=true end end end local n,m,f,s,L=0,0,0,0,{} for _,e in pairs(Ents) do if e.prefab==[[wx78_backupbody]] and e.components.linkeditem then n=n+1 local li,o=e.components.linkeditem,e.components.linkeditem:GetOwnerInst() local x,_,z=e.Transform:GetWorldPosition() local t=e.components.globaltrackingicon local r if I[e] then m=m+1 r=[[marked]] elseif o and o.wx78_classified and t then local k=pcall(t.StartTracking,t,o) r=k and [[FIXED]] or [[fix failed]] if k then f=f+1 end else s=s+1 r=[[no owner online]] end L[#L+1]=n..[[. ]]..r..[[ at ]]..math.floor(x)..[[,]]..math.floor(z)..[[ owner=]]..tostring(li:GetOwnerName())..(e.is_possessed and [[ (possessed)]] or [[]]) end end TheNet:Announce([[WX chassis: ]]..n..[[ | marked ]]..m..[[ | fixed ]]..f..[[ | skipped ]]..s) for _,l in ipairs(L) do TheNet:Announce(l) end --M:wx78",
+        "placer": false
+      }
+    ]
+  },
+  {
     "id": "clip-111",
     "number": "37",
     "label": "WURT: MAKE MERM FOLLOWERS STOP TALKING",
@@ -1143,7 +1156,7 @@
         "id": "part-mwzwwpoi-z6lxa",
         "label": "Transform Florid Postern to Celestial Portal",
         "mode": "remote",
-        "text": "local p=ThePlayer or ConsoleCommandPlayer() or AllPlayers[1] local t=p and FindClosestEntity(p,9999,true,{[[multiplayer_portal]]}) if t then local x,y,z=t.Transform:GetWorldPosition() t:Remove() local c=SpawnPrefab([[multiplayer_portal_moonrock]]) if c then c.Transform:SetPosition(x,y,z) end else print([[NO POSTERN]]) end --M",
+        "text": "local p=ThePlayer or ConsoleCommandPlayer() or AllPlayers[1] local t=p and FindClosestEntity(p,9999,true,{[[multiplayer_portal]]}) if t then local x,y,z=t.Transform:GetWorldPosition() t:Remove() local c=SpawnPrefab([[multiplayer_portal_moonrock]]) if c then c.Transform:SetPosition(x,y,z) end else print([[NO POSTERN]]) end --RUN",
         "placer": false
       },
       {
