@@ -1,7 +1,7 @@
 [
   {
     "id": "clip-mx1xh90z-hmv1w",
-    "number": "starvedSteve",
+    "number": "0",
     "label": "IN-GAME COMMAND MANAGER",
     "parts": [
       {
@@ -534,7 +534,7 @@
       {
         "id": "part-58",
         "mode": "local",
-        "text": "local H=ChatHistory H.OrigAdd=H.OrigAdd or H.AddToHistory H.MWH=H.MWH or {} H.AddToHistory=function(s,t,u,n,nm,msg,...) if type(msg)==[[string]] then for _,f in pairs(H.MWH) do local ok,r=pcall(f,t,msg) if ok and r then return end end end return H.OrigAdd(s,t,u,n,nm,msg,...) end H.MWH.hide=function(t,m) local a=m:sub(1,4) if a==[[HPB|]] or a==[[MHP:]] or m==[[mb remote ok]] then return true end end --M",
+        "text": "local H=ChatHistory H.OrigAdd=H.OrigAdd or H.AddToHistory H.MWH=H.MWH or {} H.AddToHistory=function(s,t,u,n,nm,msg,...) if type(msg)==[[string]] then for _,f in pairs(H.MWH) do local ok,r=pcall(f,t,msg) if ok and r then return end end end return H.OrigAdd(s,t,u,n,nm,msg,...) end H.MWH.hide=function(t,m) local a=m:sub(1,4) if a==[[HPB|]] or a==[[MHP:]] or m==[[mb remote ok]] then return true end end --RUN",
         "placer": false
       }
     ]
@@ -619,7 +619,7 @@
         "id": "part-67",
         "label": "Optional minimap opacity styling",
         "mode": "local",
-        "text": "local C=ThePlayer.HUD.controls local G=C.mm local Im=require[[widgets/image]] local H=select(2,TheSim:GetScreenSize()) local D=H*.3/C.topleft_root:GetWorldScale().x for _,c in ipairs(G.R) do local m=c.im c:RemoveChild(m) local g=c:AddChild(Im([[images/hud.xml]],[[map.tex]])) g.inst.ImageWidget:SetBlendMode(BLENDMODE.Premultiplied) g:ScaleToSize(D*1.3,D*1.3) g:SetClickable(false) c:AddChild(m) end --M",
+        "text": "local C=ThePlayer.HUD.controls local G=C and C.mm if G then local function F(w) if not w then return end if w.SetTint then w:SetTint(1,1,1,1) end if w.SetClickable then end local u=w.inst and w.inst.MiniMapWidget if u and u.SetBackGroundAlpha then u:SetBackGroundAlpha(1) end if type(w.children)==[[table]] then for k in pairs(w.children) do F(k) end end end F(G) F(G.mm) F(G.img) F(G.bg) end --M",
         "placer": false
       }
     ]
@@ -1054,20 +1054,6 @@
     ]
   },
   {
-    "id": "clip-97",
-    "number": "M4",
-    "label": "MANUALLY SAVE",
-    "description": "For players experiencing the disconnect-freezing bug.",
-    "parts": [
-      {
-        "id": "part-97",
-        "mode": "remote",
-        "text": "c_save()TheWorld:DoTaskInTime(2,function()c_announce([[Done saving!]])end)--RUN",
-        "placer": false
-      }
-    ]
-  },
-  {
     "id": "clip-98",
     "number": "M4",
     "label": "ONE-TAP OPEN CONSOLE",
@@ -1117,6 +1103,20 @@
         "id": "part-37",
         "mode": "local",
         "text": "local P=ThePlayer local T=P.HUD.controls.right_root if T.tt then T.tt:Kill() end if T.ta then T.ta:Cancel() end local W,H=TheSim:GetScreenSize() local w=T:GetWorldPosition() local k=T:GetWorldScale().x local t=T:AddChild(require[[widgets/text]](TALKINGFONT,50,[[--]])) T.tt=t t:SetPosition((W*0.9625-w.x)/k,(H*0.7963-w.y)/k) T.ta=P:DoPeriodicTask(1,function() local v for _,f in ipairs{function() return P:GetTemperature() end,function() local c=P.player_classified.currenttemperature return type(c)==[[number]] and c or c:value() end,function() return P.replica.temperature:GetCurrent() end} do local o,x=pcall(f) if o and type(x)==[[number]] then v=x break end end if v then local c=v<=0 and{.5,.8,1}or v>=70 and{1,.4,.4}or{1,1,1} t:SetString(math.floor(v+.5)..[[°]]) t:SetColour(c[1],c[2],c[3],1) else t:SetString([[n/a]]) end end,0) --M",
+        "placer": false
+      }
+    ]
+  },
+  {
+    "id": "clip-97",
+    "number": "M8",
+    "label": "MANUALLY SAVE",
+    "description": "For players experiencing the disconnect-freezing bug.",
+    "parts": [
+      {
+        "id": "part-97",
+        "mode": "remote",
+        "text": "c_save()TheWorld:DoTaskInTime(2,function()c_announce([[Done saving!]])end)--RUN",
         "placer": false
       }
     ]

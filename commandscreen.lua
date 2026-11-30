@@ -42,6 +42,30 @@ local function split(s)
     return t
 end
 
+local function partNeedsHost(p)
+    if not p then return false end
+    if p.mode == "remote" then return true end
+    local txt = tostring(p.text or "")
+    return txt:find("SendRemoteExecute", 1, true) ~= nil
+        or txt:find("LocalRemoteExecute", 1, true) ~= nil
+end
+
+local function clipNeedsHost(c)
+    if not c or not c.parts then return false end
+    for _, p in ipairs(c.parts) do
+        if partNeedsHost(p) then return true end
+    end
+    return false
+end
+
+local function withHostTag(name, needsHost)
+    local s = tostring(name or "")
+    if needsHost then
+        return s .. " (host required)"
+    end
+    return s
+end
+
 ---------------------------------------------------------------- matching (port of mw-compare)
 local function canon(s)
     s = s:gsub("%[%[([^%]\"\n]*)%]%]", '"%1"')
@@ -142,6 +166,7 @@ local function build(list)
                 last = nil
             end
         end
+        c.needsHost = clipNeedsHost(c)
         D.clips[i] = c
     end
 end
@@ -431,6 +456,21 @@ local COL = {
 local MAIN = { on = "Disable", off = "Enable", none = "Install" }
 -- Internal runner/save/restore helpers are invoked through dedicated controls, not listed as clips.
 local HIDDEN = { ["5"] = true, ["8.2"] = true, ["8.3"] = true, ["8.3.2"] = true }
+-- Clips whose "number" appears here are pushed to the bottom of every filter (in order).
+local DEPRIORITIZE = {
+    ["0"] = true,
+    ["5"] = true,
+    ["8"] = true,
+    ["8.2"] = true,
+    ["8.3"] = true,
+    ["8.3.2"] = true,
+    ["8.4"] = true,
+    ["8.5"] = true,
+    ["8.6"] = true,
+    ["11"] = true,
+    ["11.2"] = true,
+    ["18"] = true,
+}
 
 local function mkText(parent, x, y, size, str, w, left, col)
     local t = parent:AddChild(Text(UIFONT, size, ""))
@@ -515,14 +555,13 @@ local CS = Class(Screen, function(self)
         end, { .18, .22, .28, 1 })
         self.filtBtns[i] = { btn = b, text = bt, key = key }
 
-if b.SetFocusScale then b:SetFocusScale(1, 1, 1) end
-b.OnGainFocus = function() end
-b.OnLoseFocus = function() end
-b:SetScale(1)
-end
-  
+        if b.SetFocusScale then b:SetFocusScale(1, 1, 1) end
+        b.OnGainFocus = function() end
+        b.OnLoseFocus = function() end
+        b:SetScale(1)
+    end
 
-    mkBtn(r, 375, 220, 130, 48, "Run 8.2", function()
+    mkBtn(r, 375, 220, 130, 48, "Run Macro", function()
         self:RunRunner()
     end, { .2, .34, .25, 1 })
 
@@ -647,13 +686,10 @@ function CS:OpenMover()
             self:Msg("Button placer compile error: " .. tostring(err))
             return
         end
-        -- Hide this command screen and any open console while the mover is active.
-        -- consolescreen_mobile sits on the FrontEnd stack and steals input / covers HUD.
         local hidden = {}
         local function hideOne(s)
             if not s or s == self then return end
             local n = tostring(s.name or "")
-            -- consolescreen_mobile and the generic ConsoleScreen both match
             if n:find("Console") or n:find("console") then
                 pc(function() s:Hide() end)
                 hidden[#hidden + 1] = s
@@ -702,17 +738,22 @@ function CS:Msg(m)
 end
 
 function CS:List()
-    local f, L = FILT[self.fi], {}
+    local f = FILT[self.fi]
+    local normal, deprio = {}, {}
     for _, c in ipairs(D.clips) do
         local s, ch, a, b = status(c)
         if not HIDDEN[c.num] and (f == "all" or s == f) then
-            L[#L + 1] = { t = "c", c = c, s = s, ch = ch, a = a, b = b }
+            local bucket = DEPRIORITIZE[c.num] and deprio or normal
+            bucket[#bucket + 1] = { t = "c", c = c, s = s, ch = ch, a = a, b = b }
             for _, x in ipairs(c.extras) do
-                L[#L + 1] = { t = "x", c = c, x = x }
+                bucket[#bucket + 1] = { t = "x", c = c, x = x }
             end
         end
     end
-    return L
+    for _, item in ipairs(deprio) do
+        normal[#normal + 1] = item
+    end
+    return normal
 end
 
 function CS:Scroll(n)
@@ -740,7 +781,6 @@ function CS:Refresh()
 
     local last = math.min(#L, self.top + PER - 1)
     self.pgt:SetString((#L == 0 and "0" or (self.top .. "-" .. last)) .. " of " .. #L)
-    -- Highlight the active filter chip
     if self.filtBtns then
         for i, fb in ipairs(self.filtBtns) do
             local on = (i == self.fi)
@@ -774,7 +814,6 @@ local function rowButtons(self, y, mainLabel, mainFn, runFn)
         if b1.image then b1.image:SetTint(.12, .12, .14, 1) end
     end
     rw[#rw + 1] = b1
-    -- pre-declare b2, t2 BEFORE mkBtn so the closure captures the local t2, not _G.t2
     local b2, t2
     b2, t2 = mkBtn(self.root, 490, y, 100, 48, "Run", function() runFn(t2) end, { .22, .36, .28, 1 })
     rw[#rw + 1] = b2
@@ -786,7 +825,8 @@ function CS:Row(i, e)
     local r, rw = self.root, self.rw
 
     rw[#rw + 1] = mkBox(r, -17, y, 1140, 58, .16, .19, .25, .95)
-    rw[#rw + 1] = mkText(r, -229, y, 24, c.num .. "  " .. c.label:sub(1, 46), 690, true, { .95, .96, .98, 1 })
+    local title = withHostTag(c.num .. "  " .. c.label, c.needsHost)
+    rw[#rw + 1] = mkText(r, -229, y, 24, title:sub(1, 56), 690, true, { .95, .96, .98, 1 })
 
     local lab = s == "on" and (ch > 0 and "enabled (edited)" or "enabled")
         or s == "off" and "disabled"
@@ -818,7 +858,8 @@ function CS:XRow(i, e)
     end
 
     rw[#rw + 1] = mkBox(r, -17, y, 1140, 58, .12, .15, .20, .95)
-    rw[#rw + 1] = mkText(r, -205, y, 22, "> " .. tostring(x.p.label or x.kind):sub(1, 50), 640, true, { .82, .86, .92, 1 })
+    local xtitle = withHostTag("> " .. tostring(x.p.label or x.kind), partNeedsHost(x.p))
+    rw[#rw + 1] = mkText(r, -205, y, 22, xtitle:sub(1, 60), 640, true, { .82, .86, .92, 1 })
 
     local lab, col, main
     if x.kind == "alternative" and x.pi then
@@ -914,7 +955,6 @@ end
 
 ---------------------------------------------------------------- open
 local function open()
-    -- Keep repeated loader calls from stacking another instance of this screen.
     if rawget(_G, "MW_CSS_OPENING") then return end
     rawset(_G, "MW_CSS_OPENING", true)
     TheSim:GetPersistentString("mw_macro", function(ok1, m)

@@ -235,8 +235,23 @@
     "ts": 1795914083644
   },
   {
-    "id": "mx2y5p5mv0k8",
-    "text": "Fixed In-game Macro Manager with BTN Placer. \n\nInstall multi-line commands here! Enable and disable saved commands. With just one paste.\n\nTap \"None\" filter to see which cmds you haven't *installed yet\n\nChanged:\n-to longbrackets use even though devs already fixed the smart quotes issue. hehe\nFixed: \n-chatscreen button position save issues\n-autoresume after btn-placer opens chatscreen\nKnown issues:\n1. chatscreen could randomly shift left but should still work normally, unless its a smaller screen. maybe you wouldn't be able to read or switch to whisper mode",
-    "ts": 1796023732378
+    "id": "mx3dfx2j5v88",
+    "text": "Fixed In-game Macro Manager with BTN Placer. No more chatscreen shifting \n\nInstall multi-line commands here! Enable and disable saved commands. With just one paste.\n\nTap \"None\" filter to see which cmds you haven't *installed yet",
+    "ts": 1796049403435
+  },
+  {
+    "id": "mx3nlcs7zeaz",
+    "text": "Update (0) sent macro managing commands at the bottom in all filters. Added host required label for cmds that wont work if you aren't the host. Some of these might get replaced with new cmds later",
+    "ts": 1796066453241
+  },
+  {
+    "id": "mx3ntw6qrupm",
+    "text": "Issue (20.7) Not being compatible with rectangle minimap. Throws error on console but doesn't crash the game though",
+    "ts": 1796066851638
+  },
+  {
+    "id": "mx3nw91r686x",
+    "text": "Note: disabling commands using (0) works but requires you to dc and reconnect or go into or out of caves then run macro 8.2 or RUN MACRO btn to take effect.",
+    "ts": 1796066961615
   }
 ]
