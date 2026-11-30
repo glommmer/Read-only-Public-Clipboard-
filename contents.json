@@ -1,5 +1,18 @@
 [
   {
+    "id": "clip-mx1xh90z-hmv1w",
+    "number": "starvedSteve",
+    "label": "IN-GAME COMMAND MANAGER",
+    "parts": [
+      {
+        "id": "part-mx1xh914-5xckc",
+        "mode": "local",
+        "text": "_G.MW_TB = \"https://raw.githubusercontent.com/jarlini69420-bit/Read-only-Public-Clipboard-/main/\" function MW_L(u) u = u or \"https://raw.githubusercontent.com/jarlini69420-bit/Read-only-Public-Clipboard-/main/commandscreen.lua\" TheSim:QueryServer(u, function(a,b,c) if b and a then loadstring(a)() else print(\"MW_L fetch failed\") end end) end MW_L() --RUN",
+        "placer": false
+      }
+    ]
+  },
+  {
     "id": "clip-1",
     "number": "1",
     "label": "SORT EQUIPMENT TO THE RIGHT",
@@ -561,7 +574,7 @@
       },
       {
         "id": "part-63",
-        "label": "Circular Map option",
+        "label": "Alternative Circular Map option",
         "mode": "local",
         "text": "function MW_MC() local P=ThePlayer local C=P.HUD.controls local M=TheWorld.minimap.MiniMap if C.mm then C.mm:Kill() end local T=C.topleft_root local W,H=TheSim:GetScreenSize() local w=T:GetWorldPosition() local k=T:GetWorldScale().x local Wd,Im=require[[widgets/widget]],require[[widgets/image]] local G=T:AddChild(Wd([[mm]])) C.mm=G G.R={} G:MoveToBack() G:SetPosition((W*0.0771-w.x)/k,(H*0.8269-w.y)/k) local p=math.max(3,math.floor(H/180+.5)) local N=math.floor(H*.3/p) local r,b,ov=N*p/2,0,4 for i=0,N-1 do local y=-r+i*p local m=y+p/2 local x=math.sqrt(math.max(0,r*r-m*m)) local c=G:AddChild(Wd()) c:SetScissor((-x)/k,(y-ov/2)/k,(2*x)/k,(p+ov)/k) local im=c:AddChild(Im()) c.im=im G.R[i+1]=c im:SetClickable(false) im.inst.ImageWidget:SetTextureHandle(M:GetTextureHandle()) im.inst.ImageWidget:SetBlendMode(BLENDMODE.Additive) if b==0 then local _,q=im:GetSize() b=q>0 and q or H end im:SetScale(N*p/k/b) end end MW_MC()--M",
         "placer": false
@@ -589,14 +602,14 @@
       },
       {
         "id": "part-65",
-        "label": "Apply optional minimap fade and remove button backgrounds",
+        "label": "Optional minimap fade and remove button backgrounds",
         "mode": "local",
         "text": "local C=ThePlayer.HUD.controls local p=C.craftingmenu and C.craftingmenu.pinbar or {} local function F(w) local s=tostring(w.texture) if s:find([[banner]]) then w:Hide() elseif (s:find([[crafting_tab]]) or s:find([[page_bg]])) and w.SetTint then w:SetTint(1,1,1,0) end for c in pairs(w.children) do F(c) end end local function G(t) if t then t:SetFadeAlpha(.5) F(t) end end G(C.map_notification) G(C.chat_notification) G(C.burger_notification) G(p.open_menu_button) G(p.open_quickcraft_button) --M",
         "placer": false
       },
       {
         "id": "part-67",
-        "label": "Apply optional minimap opacity styling",
+        "label": "Optional minimap opacity styling",
         "mode": "local",
         "text": "local C=ThePlayer.HUD.controls local G=C.mm local Im=require[[widgets/image]] local H=select(2,TheSim:GetScreenSize()) local D=H*.3/C.topleft_root:GetWorldScale().x for _,c in ipairs(G.R) do local m=c.im c:RemoveChild(m) local g=c:AddChild(Im([[images/hud.xml]],[[map.tex]])) g.inst.ImageWidget:SetBlendMode(BLENDMODE.Premultiplied) g:ScaleToSize(D*1.3,D*1.3) g:SetClickable(false) c:AddChild(m) end --M",
         "placer": false
@@ -1168,9 +1181,30 @@
       },
       {
         "id": "part-mwzx2ffp-lkx5s",
-        "label": "Delete nearby idols",
+        "label": "Remove nearby idols",
         "mode": "remote",
         "text": "local p=ThePlayer or ConsoleCommandPlayer() or AllPlayers[1] local x,y,z=p.Transform:GetWorldPosition() local n=0 for _,v in ipairs(TheSim:FindEntities(x,y,z,100)) do if v.prefab==[[moonrockidol]] then v:Remove() n=n+1 end end --RUN",
+        "placer": false
+      }
+    ]
+  },
+  {
+    "id": "clip-mx17kx54-d0kmq",
+    "number": "T5",
+    "label": "PROBE TO BROWSER: PREFIX (P>)",
+    "parts": [
+      {
+        "id": "part-mx17kx54-2l6oi",
+        "label": "MW_P: blue chat + open page",
+        "mode": "local",
+        "text": "function MW_P(m,q,r) m=tostring(m) if not r then for i=1,math.max(#m,1),170 do ChatHistory:AddToHistory(ChatTypes.SystemMessage,nil,nil,nil,m:sub(i,i+169),{.45,.7,1,1},nil,nil,true) end end local V=rawget(_G,[[VisitURL]]) if q~=false and V then pcall(V,[[https://translate.google.com/?sl=en&tl=en&op=translate&text=]]..m:sub(1,1200):gsub([=[[^%w]]=],function(c) return([[%%%02X]]):format(c:byte()) end),true) end end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mx17qunz-7nbw1",
+        "label": "P> hook: announcer + chat",
+        "mode": "local",
+        "text": "function MW_PB(t) local P=ThePlayer if not P then return end P._ab=(P._ab and P._ab..[[ ; ]] or [[]])..t if P._at then P._at:Cancel() end P._at=P:DoTaskInTime(.6,function() local s=P._ab P._ab=nil MW_P(s,nil,true) end) end local a=rawget(_G,[[MW_AN]]) or Networking_Announcement MW_AN=a Networking_Announcement=function(m,...) a(m,...) if type(m)==[[string]] and m:sub(1,2)==[[P>]] then MW_PB(m:sub(3)) end end local s=rawget(_G,[[MW_SY]]) or Networking_Say MW_SY=s Networking_Say=function(g,u,n,p,m,...) s(g,u,n,p,m,...) if type(m)==[[string]] and m:sub(1,2)==[[P>]] then MW_PB(m:sub(3)) end end --M",
         "placer": false
       }
     ]

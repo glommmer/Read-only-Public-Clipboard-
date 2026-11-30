@@ -233,5 +233,10 @@
     "id": "mx14vjnbm0cb",
     "text": "Finally Added (36) WX Backup Chassis icon bug(?) that is confirmed to occur on PC and Mobile. Scans the map for existing chassis after interaction with Celestial Portal (swapping to another character, changing skill tree then back to WX) with Remote Transfer ability. The real working cmd this time",
     "ts": 1795914083644
+  },
+  {
+    "id": "mx2mtsscx8fg",
+    "text": "Added (M8) In-game Macro Manager with BTN Placer. \n\nInstall multi-line commands here! Enable and disable saved commands. With just one paste.\n\nKnown issues:\n1. chatscreen dependent commands still dont save properly so please wait for an update soon™\n2. If the chatscreen is opened with btn placer, the game will need to be unpaused manually \n\n*the more useful commands arent in chatscreen anyway so who cares.\n\nWell I didnt know we can do this but we can so maybe the browser macro manager will no longer get updates, it doesnt link to the btn placer.",
+    "ts": 1796004701439
   }
 ]
