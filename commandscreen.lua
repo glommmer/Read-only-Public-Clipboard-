@@ -417,8 +417,8 @@ end
 
 ---------------------------------------------------------------- screen
 local PER = 6
-local ROWH = 69
-local Y0 = 125
+local ROWH = 64
+local Y0 = 130
 local FILT = { "all", "on", "off", "none", "partial", "tool" }
 local FNAME = { all = "All", on = "Enabled", off = "Disabled", none = "Not installed", partial = "Partial", tool = "Tools" }
 local COL = {
@@ -536,72 +536,72 @@ end
     self.track = mkBox(r, 590, ty, 10, th, .18, .21, .27, 1)
     self.thumb = mkBox(r, 590, ty, 10, 60, .55, .62, .75, 1)
 
-    mkBtn(r, -170, -265, 140, 46, "Up", function() self:Scroll(-PER + 1) end)
-    mkBtn(r, 170, -265, 140, 46, "Down", function() self:Scroll(PER - 1) end)
-    mkBtn(r, 430, -265, 120, 46, "Button Placer", function() self:OpenMover() end, { .20, .34, .42, 1 })
-    self.pgt = mkText(r, 0, -265, 22, "", 300, nil, { .9, .92, .96, 1 })
+    mkBtn(r, -170, -268, 140, 46, "Up", function() self:Scroll(-PER + 1) end)
+    mkBtn(r, 170, -268, 140, 46, "Down", function() self:Scroll(PER - 1) end)
+    mkBtn(r, 430, -268, 120, 46, "Button Placer", function() self:OpenMover() end, { .20, .34, .42, 1 })
+    self.pgt = mkText(r, 0, -268, 22, "", 300, nil, { .9, .92, .96, 1 })
     self.msg = mkText(r, 0, -318, 21, "Drag the list or scrollbar, use the wheel, or Up/Down.", 1180, nil, { 1, .88, .55, 1 })
 
-    -- swipe to scroll (finger up = later rows)
-    local S = {}
-    local H = select(2, TheSim:GetScreenSize()) or 720
-    local rowpx = ROWH * H / 720
-    local W = select(1, TheSim:GetScreenSize()) or 1280
-    local scale = H / 720
+    -- Touch scrolling. Touch coordinates are pixels, origin bottom-left (finger up = larger y).
+    -- The 1280x720 canvas is scaled by min(W/1280, H/720) and centred, so that is where the bar really is.
+    local S, dragging = {}, {}
+    local W, H = TheSim:GetScreenSize()
+    W, H = W or 1280, H or 720
+    local scale = math.min(W / 1280, H / 720)
+    local rowpx = math.max(1, ROWH * scale)
     local trackH = ROWH * PER - 6
     local trackY = (Y0 + (Y0 - (PER - 1) * ROWH)) / 2
-    local trackX = 590 * W / 1280
-    local trackTop = H / 2 - (trackY + trackH / 2) * scale
-    local trackBottom = H / 2 - (trackY - trackH / 2) * scale
-    local dragging, touchY = {}, {}
+    local trackX = W / 2 + 590 * scale
+    local yTop = H / 2 + (trackY + trackH / 2) * scale
+    local yBot = H / 2 + (trackY - trackH / 2) * scale
     local function clamp(v, lo, hi) return math.max(lo, math.min(hi, v)) end
-    local function coords(x, y)
-        -- DST input coordinates vary by platform: accept centered or top-left origins.
-        local xx = math.abs(x - trackX) <= 42 * scale and x
-            or (math.abs((x - W / 2) - trackX) <= 42 * scale and x - W / 2 or nil)
-        if not xx then return nil end
-        if y >= trackTop - 18 * scale and y <= trackBottom + 18 * scale then return y, false end
-        if H - y >= trackTop - 18 * scale and H - y <= trackBottom + 18 * scale then return H - y, true end
-        return nil
+    local function onTrack(x, y)
+        return math.abs(x - trackX) <= 45 * scale and y >= yBot - 20 * scale and y <= yTop + 20 * scale
     end
     local function setTop(v)
-        local L = self:List()
-        local maxTop = math.max(1, #L - PER + 1)
+        local maxTop = math.max(1, #self:List() - PER + 1)
         v = clamp(math.floor(v + .5), 1, maxTop)
-        if v ~= self.top then self.top = v; self:Refresh() end
+        if v ~= self.top then
+            self.top = v
+            self:Refresh()
+        end
     end
     local function dragThumb(y)
         local maxTop = math.max(1, #self:List() - PER + 1)
-        local frac = clamp((y - trackTop) / math.max(1, trackBottom - trackTop), 0, 1)
+        local frac = clamp((yTop - y) / math.max(1, yTop - yBot), 0, 1)
         setTop(1 + frac * (maxTop - 1))
     end
+    local hasMove = type(TheInput.AddTouchMoveHandler) == "function"
     self.th = {
         TheInput:AddTouchStartHandler(function(i, x, y)
             S[i] = { x = x, y = y, top = self.top }
-            local yy, flipY = coords(x, y)
-            if yy then
+            if onTrack(x, y) then
                 dragging[i] = true
-                S[i].flipY = flipY
-                dragThumb(yy)
+                dragThumb(y)
             end
         end),
-        TheInput:AddTouchMoveHandler(function(i, x, y)
+    }
+    if hasMove then
+        self.th[#self.th + 1] = TheInput:AddTouchMoveHandler(function(i, x, y)
             local s = S[i]
             if not s then return end
             if dragging[i] then
-                dragThumb(s.flipY and (H - y) or y)
-            else
-                local dy = y - s.y
-                if math.abs(dy) > math.abs(x - s.x) then
-                    -- Move the list as the finger moves, not only after release.
-                    setTop(s.top + dy / math.max(1, rowpx))
-                end
+                dragThumb(y)
+            elseif math.abs(y - s.y) > math.abs(x - s.x) then
+                setTop(s.top + (y - s.y) / rowpx) -- finger up = later rows
             end
-        end),
-        TheInput:AddTouchEndHandler(function(i)
-            S[i], dragging[i] = nil, nil
-        end),
-    }
+        end)
+    end
+    self.th[#self.th + 1] = TheInput:AddTouchEndHandler(function(i, x, y)
+        local s = S[i]
+        if s and not dragging[i] and not hasMove then
+            local dy = y - s.y -- no move events on this build: scroll when the finger lifts
+            if math.abs(dy) >= rowpx * .6 and math.abs(dy) > math.abs(x - s.x) then
+                setTop(s.top + dy / rowpx)
+            end
+        end
+        S[i], dragging[i] = nil, nil
+    end)
 
     self:Refresh()
 end)
@@ -785,7 +785,7 @@ function CS:Row(i, e)
     local y = Y0 - (i - 1) * ROWH
     local r, rw = self.root, self.rw
 
-    rw[#rw + 1] = mkBox(r, -17, y, 1140, 62, .16, .19, .25, .95)
+    rw[#rw + 1] = mkBox(r, -17, y, 1140, 58, .16, .19, .25, .95)
     rw[#rw + 1] = mkText(r, -229, y, 24, c.num .. "  " .. c.label:sub(1, 46), 690, true, { .95, .96, .98, 1 })
 
     local lab = s == "on" and (ch > 0 and "enabled (edited)" or "enabled")
@@ -817,7 +817,7 @@ function CS:XRow(i, e)
         off = (not on) and D.po[x.pi] and true or false
     end
 
-    rw[#rw + 1] = mkBox(r, -17, y, 1140, 62, .12, .15, .20, .95)
+    rw[#rw + 1] = mkBox(r, -17, y, 1140, 58, .12, .15, .20, .95)
     rw[#rw + 1] = mkText(r, -205, y, 22, "> " .. tostring(x.p.label or x.kind):sub(1, 50), 640, true, { .82, .86, .92, 1 })
 
     local lab, col, main

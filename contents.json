@@ -6,8 +6,16 @@
     "parts": [
       {
         "id": "part-mx1xh914-5xckc",
+        "label": "Open the command manager",
         "mode": "local",
-        "text": "_G.MW_TB = \"https://raw.githubusercontent.com/jarlini69420-bit/Read-only-Public-Clipboard-/main/\" function MW_L(u) u = u or \"https://raw.githubusercontent.com/jarlini69420-bit/Read-only-Public-Clipboard-/main/commandscreen.lua\" TheSim:QueryServer(u, function(a,b,c) if b and a then loadstring(a)() else print(\"MW_L fetch failed\") end end) end MW_L() --RUN",
+        "text": "_G.MW_TB = [[https://raw.githubusercontent.com/jarlini69420-bit/Read-only-Public-Clipboard-/main/]] function MW_L(u) u = u or [[https://raw.githubusercontent.com/jarlini69420-bit/Read-only-Public-Clipboard-/main/commandscreen.lua]] TheSim:QueryServer(u, function(a,b,c) if b and a then loadstring(a)() else print([[MW_L fetch failed]]) end end) end MW_L()",
+        "placer": false
+      },
+      {
+        "id": "part-mx2t2wab-e429w",
+        "label": "Optional macro runner after setup (8.2)",
+        "mode": "local",
+        "text": "TheSim:GetPersistentString([[mw_macro]],function(ok,s) if not ok then Networking_SystemMessage([[no saved macro]]) return end local n,sk=0,0 local me=[[,]]..ThePlayer.prefab..[[,]] for l in s:gmatch(([[[^]]..string.char(10)..[[]+]])) do local c=l:sub(2) local t=c:match([[^@([%w_,]+)|]]) if t then c=c:sub(#t+3) end if not t or ([[,]]..t..[[,]]):find(me,1,true) then n=n+1 local o,e=pcall(function() if l:sub(1,1)==[[R]] then local x,_,z=TheSim:ProjectScreenPos(TheSim:GetPosition()) TheNet:SendRemoteExecute(c,x,z) else ExecuteConsoleCommand(c) end end) if not o then Networking_SystemMessage([[MWRUN: ]]..tostring(e)) end else sk=sk+1 end end Networking_SystemMessage([[MWRUN complete: ]]..n..[[ executed, ]]..sk..[[ skipped by character filter, ]]..(n+sk)..[[ total lines]]) end) --RUN",
         "placer": false
       }
     ]
@@ -728,7 +736,7 @@
       },
       {
         "id": "part-79",
-        "label": "Run the grouping behavior when an item is dropped",
+        "label": "Start the grouping behavior when an item is dropped",
         "mode": "remote",
         "text": "local p=ThePlayer if p._ds then p:RemoveEventCallback([[dropitem]],p._ds) end p._ds=function(_,d) local it=d and d.item if not(it and it.components.inventoryitem and it.Physics) or it.sg or it.Light or it.components.health or it.components.locomotor or it:HasTag([[heavy]]) then return end local ph=it.Physics local ok,g=pcall(ph.GetCollisionGroup,ph) local o2,m=pcall(ph.GetMass,ph) if (ok and g~=COLLISION.ITEMS) or (o2 and m==0) then return end it:DoTaskInTime(.7,function() if it:IsValid() then pcall(MW_Grp,it) end end) end p:ListenForEvent([[dropitem]],p._ds) --M",
         "placer": false

@@ -235,8 +235,8 @@
     "ts": 1795914083644
   },
   {
-    "id": "mx2mtsscx8fg",
-    "text": "Added (M8) In-game Macro Manager with BTN Placer. \n\nInstall multi-line commands here! Enable and disable saved commands. With just one paste.\n\nKnown issues:\n1. chatscreen dependent commands still dont save properly so please wait for an update soon™\n2. If the chatscreen is opened with btn placer, the game will need to be unpaused manually \n\n*the more useful commands arent in chatscreen anyway so who cares.\n\nWell I didnt know we can do this but we can so maybe the browser macro manager will no longer get updates, it doesnt link to the btn placer.",
-    "ts": 1796004701439
+    "id": "mx2y5p5mv0k8",
+    "text": "Fixed In-game Macro Manager with BTN Placer. \n\nInstall multi-line commands here! Enable and disable saved commands. With just one paste.\n\nTap \"None\" filter to see which cmds you haven't *installed yet\n\nChanged:\n-to longbrackets use even though devs already fixed the smart quotes issue. hehe\nFixed: \n-chatscreen button position save issues\n-autoresume after btn-placer opens chatscreen\nKnown issues:\n1. chatscreen could randomly shift left but should still work normally, unless its a smaller screen. maybe you wouldn't be able to read or switch to whisper mode",
+    "ts": 1796023732378
   }
 ]

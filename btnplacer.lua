@@ -19,7 +19,7 @@ local APPLY_MARK = "MW_BP_APPLY_V" -- present in the one-line apply snippet; als
 local APPLY_OLD = { "mw_bp_apply", "MW_BP_APPLY_V", "MW_BP_CHATHOOK" }
 local APPLY_OLD_HEAD = 'LTheSim:GetPersistentString("mw_bp_pos",function(ok,s)local t={}if ok and s then'
 
-local APPLY_SNIPPET = 'Lrawset(_G,"MW_BP_APPLY_V",2) TheSim:GetPersistentString("mw_bp_pos",function(ok,s)local t={}if ok and s then for line in s:gmatch("[^\\n]+") do local k,x,y=line:match("^([^=]+)=([%-%d%.]+),([%-%d%.]+)$") if k then t[k]={x=tonumber(x),y=tonumber(y)} end end end rawset(_G,"MW_BP_POS",t) local function isW(v) return v and type(v.SetPosition)=="function" and type(v.GetPosition)=="function" and v.parent end local function try(label,w) local o=t[label] if o and isW(w) then pcall(function() w:SetPosition(o.x,o.y) end) return true end end local function applyHUD() local P,n=ThePlayer,0 if not P then return 0 end for k,v in pairs(P) do if type(k)=="string" and k:sub(1,1)=="_" then if try(k,v) then n=n+1 end if type(v)=="table" and not isW(v) then for i,c in pairs(v) do if try(k.."["..tostring(i).."]",c) then n=n+1 end end end end end local C=P.HUD and P.HUD.controls if C then for _,k in ipairs{"MW_cb","hpb","ab","ab1","ab2","bl","bm","mm"} do if try("C."..k,C[k]) then n=n+1 end end if C.mm and try("C.mm",C.mm) then n=n+1 end local rr=C.right_root if rr and try("C.right_root.tt",rr.tt) then n=n+1 end end return n end applyHUD() local P=ThePlayer if P then P:DoTaskInTime(.4,applyHUD) P:DoTaskInTime(1.2,applyHUD) end local function applyChat(s) if not s then return end local function txt(n) local a if n.GetText then pcall(function() a=n:GetText() end) end if a and a~="" then return tostring(a) end if n.children then for c in pairs(n.children) do local b if c.GetString then pcall(function() b=c:GetString() end) end if not b and c.GetText then pcall(function() b=c:GetText() end) end if b and b~="" then return tostring(b) end end end return "" end local function place(label,w) try(label,w) end if s.MW_bb then place("Chat.Fig",s.MW_bb) end for k,v in pairs(s) do if type(k)=="string" and k:sub(1,2)=="MW" and k~="MW_O" and k~="MW_BP_O" then place("Chat."..k,v) end end local function walk(n,d) if not n or d>14 then return end if isW(n) then local tx=txt(n) if tx=="Day" or tx:match("^Day") then place("Chat.Day",n) end if tx=="Close" or tx:lower()=="close" then place("Chat.Close",n) end end if n.children then for c in pairs(n.children) do walk(c,d+1) end end end walk(s.root or s,0) end if not rawget(_G,"MW_BP_CHATHOOK") then rawset(_G,"MW_BP_CHATHOOK",true) local ok,CS=pcall(function() return require("screens/chatinputscreen") end) if ok and CS then CS.MW_BP_O=CS.MW_BP_O or CS._ctor CS._ctor=function(s,...) CS.MW_BP_O(s,...) local f=function() TheSim:GetPersistentString("mw_bp_pos",function(ok2,s2) if ok2 and s2 then local t2={} for line in s2:gmatch("[^\\n]+") do local k,x,y=line:match("^([^=]+)=([%-%d%.]+),([%-%d%.]+)$") if k then t2[k]={x=tonumber(x),y=tonumber(y)} end end rawset(_G,"MW_BP_POS",t2) end applyChat(s) end) end if s.inst then s.inst:DoTaskInTime(0,f) s.inst:DoTaskInTime(.2,f) end end end end end) --M'
+local APPLY_SNIPPET = 'Lrawset(_G,"MW_BP_APPLY_V",3) TheSim:GetPersistentString("mw_bp_pos",function(ok,s)local t={}if ok and s then for line in s:gmatch("[^\\n]+") do local k,x,y=line:match("^([^=]+)=([%-%d%.]+),([%-%d%.]+)$") if k then t[k]={x=tonumber(x),y=tonumber(y)} end end end rawset(_G,"MW_BP_POS",t) local function isW(v) return v and type(v.SetPosition)=="function" and type(v.GetPosition)=="function" and v.parent end local function try(label,w) local o=(rawget(_G,"MW_BP_POS") or t)[label] if o and isW(w) then pcall(function() w:SetPosition(o.x,o.y) end) return true end end local function applyHUD() local P,n=ThePlayer,0 if not P then return 0 end for k,v in pairs(P) do if type(k)=="string" and k:sub(1,1)=="_" then if try(k,v) then n=n+1 end if type(v)=="table" and not isW(v) then for i,c in pairs(v) do if try(k.."["..tostring(i).."]",c) then n=n+1 end end end end end local C=P.HUD and P.HUD.controls if C then for _,k in ipairs{"MW_cb","hpb","ab","ab1","ab2","bl","bm","mm"} do if try("C."..k,C[k]) then n=n+1 end end if C.mm and try("C.mm",C.mm) then n=n+1 end local rr=C.right_root if rr and try("C.right_root.tt",rr.tt) then n=n+1 end end return n end applyHUD() local P=ThePlayer if P then P:DoTaskInTime(.4,applyHUD) P:DoTaskInTime(1.2,applyHUD) end local function applyChat(s) if not s then return end local function txt(n) local a if n.GetText then pcall(function() a=n:GetText() end) end if a and a~="" then return tostring(a) end if n.children then for c in pairs(n.children) do local b if c.GetString then pcall(function() b=c:GetString() end) end if not b and c.GetText then pcall(function() b=c:GetText() end) end if b and b~="" then return tostring(b) end end end return "" end local function place(label,w) try(label,w) end if s.MW_bb then place("Chat.Fig",s.MW_bb) end for k,v in pairs(s) do if type(k)=="string" and k:sub(1,2)=="MW" and k~="MW_O" and k~="MW_BP_O" then place("Chat."..k,v) end end local function walk(n,d) if not n or d>14 then return end if isW(n) then local tx=txt(n) if tx=="Day" or tx:match("^Day") then place("Chat.Day",n) end if tx=="Close" or tx:lower()=="close" then place("Chat.Close",n) end end if n.children then for c in pairs(n.children) do walk(c,d+1) end end end walk(s.root or s,0) end if not rawget(_G,"MW_BP_CHATHOOK") then local ok,CS=pcall(function() return require("screens/chatinputscreen") end) if ok and CS then rawset(_G,"MW_BP_CHATHOOK",true) CS.MW_BP_O=CS.MW_BP_O or CS._ctor CS._ctor=function(s,...) CS.MW_BP_O(s,...) local f=function() TheSim:GetPersistentString("mw_bp_pos",function(ok2,s2) if ok2 and s2 then local t2={} for line in s2:gmatch("[^\\n]+") do local k,x,y=line:match("^([^=]+)=([%-%d%.]+),([%-%d%.]+)$") if k then t2[k]={x=tonumber(x),y=tonumber(y)} end end rawset(_G,"MW_BP_POS",t2) end applyChat(s) end) end if s.inst then s.inst:DoTaskInTime(0,f) s.inst:DoTaskInTime(.2,f) s.inst:DoTaskInTime(.6,f) s.inst:DoTaskInTime(1.5,f) end end end end end) --M'
 
 
 -- Human labels (command-ish names) while still showing the real key.
@@ -814,6 +814,7 @@ function BP:DismissChat()
             fe:PopScreen()
         end
     end)
+    safe(function() chat:StopUpdating() end)
     safe(function()
         if chat.OnDestroy then chat:OnDestroy() end
     end)
@@ -891,6 +892,9 @@ function BP:ToggleChat()
         return
     end
 
+    -- ChatInputScreen:DoInit() calls SetAutopaused(true) and EnableDebugToggle(false); only its own
+    -- Close() undoes that, and we never call Close() (we pull it off the stack by hand). Remember to undo it.
+    self.chatMade = (self.chatMade or 0) + 1
     self:InsertChatUnderSelf(screen)
 
     -- Let _ctor hooks finish (Day / Fig buttons)
@@ -1043,6 +1047,18 @@ function BP:OnDestroy()
     clearHighlight(self)
     -- Must remove chat from the stack first so command screen becomes active and tappable
     self:DismissChat()
+    -- Undo what ChatInputScreen:Close() would have undone (once per chat screen we built).
+    local made = self.chatMade or 0
+    self.chatMade = 0
+    if made > 0 then
+        safe(function()
+            local sap = rawget(_G, "SetAutopaused")
+            if sap then
+                for _ = 1, made do sap(false) end
+            end
+            if TheInput and TheInput.EnableDebugToggle then TheInput:EnableDebugToggle(true) end
+        end)
+    end
     for _, h in ipairs(self.touchHandlers or {}) do safe(function() h:Remove() end) end
     if rawget(_G, "MW_BP_SCREEN") == self then rawset(_G, "MW_BP_SCREEN", nil) end
     local hidden = rawget(_G, "MW_BP_HIDDEN_SCREENS")
