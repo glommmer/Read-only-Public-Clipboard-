@@ -75,12 +75,20 @@
   {
     "id": "clip-5",
     "number": "5",
-    "label": "RUN ALL SAVED --M COMMANDS",
+    "label": "FIX PEEK FOR BUNDLES IN STORAGE",
     "parts": [
       {
-        "id": "part-5",
+        "id": "part-mx4p3n0y-bexn2",
+        "label": "Peek in storage fix",
+        "mode": "remote",
+        "text": "local S=ThePlayer.sg.sg.states.bundling S.onupdate=function(inst) local stop=not CanEntitySeeTarget(inst,inst) local p=inst.sg.statemem.peeksourceinst if not stop and p then if not p:IsValid() then stop=true else local c=p.components.inventoryitem and p.components.inventoryitem:GetContainer() local o=p.components.inventoryitem and p.components.inventoryitem:GetGrandOwner() local allowed=o==inst or c and c:IsOpenedBy(inst) if (o and o~=inst and not allowed) or p:HasAnyTag(\"smolder\",\"fire\") or not inst:IsNear(p,inst:GetPhysicsRadius(0)+1.5) then stop=true end end end if stop then inst.AnimState:PlayAnimation(\"wrap_pst\") inst.sg:GoToState(\"idle\",true) end end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mx55vhs2-at7ts",
+        "label": "Optional Peek without razor",
         "mode": "local",
-        "text": "local n=0 for _,v in ipairs(ConsoleScreenSettings:GetConsoleHistory()) do if v.str:find([[--M]],1,true) and not v.str:find([[--RUN]],1,true) then n=n+1 local ok,e=pcall(function() if v.remote then local x,_,z=TheSim:ProjectScreenPos(TheSim:GetPosition()) TheNet:SendRemoteExecute(v.str,x,z) else ExecuteConsoleCommand(v.str) end end) if not ok then Networking_SystemMessage([[MWRUN: ]]..tostring(e)) end end end Networking_SystemMessage([[MWRUN ran ]]..n) --RUN",
+        "text": "local ok,e=pcall(function() local M=require(\"widgets/contextmenu\") if rawget(_G,\"MW_CMPEEK\") then return end rawset(_G,\"MW_CMPEEK\",true) local o=M.GetActionsFromSlot M.GetActionsFromSlot=function(self,slot,...) local m=o(self,slot,...) pcall(function() local it=slot.tile.item local ps=ACTIONS.PEEKBUNDLE.str if type(ps)==\"table\" then ps=ps.GENERIC end for _,a in ipairs(m) do if a.str==ps then return end end if it:HasTag(\"canpeek\") and not it:HasAnyTag(\"smolder\",\"fire\") and not slot.equipslot then local inv=slot.container==ThePlayer.replica.inventory table.insert(m,1,{str=ps,customfn=function() pcall(function() self:Hide() end) TheNet:SendRemoteExecute(string.format([[local p=ConsoleCommandPlayer() local n,f,b=%d,%q local I=p.components.inventory local function ck(i) return i and i.prefab==f and i:HasTag(\"canpeek\") and i end if %s then b=ck(I.itemslots[n]) end if not b then for c in pairs(I.opencontainers) do local k=c.components.container b=ck(k and k.slots[n]) if b then break end end end if not b then b=ck(I.itemslots[n]) end if b then p.components.locomotor:PushAction(BufferedAction(p,b,ACTIONS.PEEKBUNDLE),true) end]],slot.num,it.prefab,tostring(inv)),0,0) end}) end end) return m end end) if not ok then Networking_SystemMessage(\"P>CMPEEK ERROR \"..tostring(e)) end --M",
         "placer": false
       }
     ]

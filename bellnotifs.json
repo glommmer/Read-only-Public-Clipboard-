@@ -263,5 +263,10 @@
     "id": "mx4fysxqyuag",
     "text": "Updated (0) To be usable offline: Save Offline once, switch to Local first, then open the console, press up and run. Just remember what the offline mamager code looks and the runner. Or not and just use the Run Macro button from the Macro Manager",
     "ts": 1796114109950
+  },
+  {
+    "id": "mx4p78g226vk",
+    "text": "Removed old (5) and replaced with Peek bundles in storage fix. Adding peaking without razor is harder than I thought but there. You'll see that its over 999chars. Use (0) to install the fix and the peek so peek works for bundles in storage too",
+    "ts": 1796129619845
   }
 ]

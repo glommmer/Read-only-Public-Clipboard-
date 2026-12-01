@@ -582,11 +582,10 @@ local COL = {
 }
 local MAIN = { on = "Disable", off = "Enable", none = "Install" }
 -- Internal runner/save/restore helpers are invoked through dedicated controls, not listed as clips.
-local HIDDEN = { ["5"] = true, ["8.2"] = true, ["8.3"] = true, ["8.3.2"] = true }
+local HIDDEN = { ["8.2"] = true, ["8.3"] = true, ["8.3.2"] = true }
 -- Clips whose "number" appears here are pushed to the bottom of every filter (in order).
 local DEPRIORITIZE = {
     ["0"] = true,
-    ["5"] = true,
     ["8"] = true,
     ["8.2"] = true,
     ["8.3"] = true,
