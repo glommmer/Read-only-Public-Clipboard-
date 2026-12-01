@@ -56,7 +56,11 @@ A screen inside DST that reads your saved macro (`mw_macro`) and the command lis
 ```lua
 _G.MW_TB = [[https://raw.githubusercontent.com/jarlini69420-bit/Read-only-Public-Clipboard-/main/]] function MW_L(u) u = u or [[https://raw.githubusercontent.com/jarlini69420-bit/Read-only-Public-Clipboard-/main/commandscreen.lua]] TheSim:QueryServer(u, function(a,b,c) if b and a then loadstring(a)() else print([[MW_L fetch failed]]) end end) end MW_L()
 ```
-You can download the contents.json and both lua files and host the fiels yourself by just changing the two links in the lua code above
+**Offline use** 
+1. While online, open the manager and tap **Save Offline**. It stores `commandscreen.lua`, `btnplacer.lua` and `contents.json` on your device and checks each copy.
+2. Tap the source button until it says **Local first**. The manager then uses the stored copies first and falls back to the network if they are missing or damaged. **Online first** does the opposite.
+3. To open it later without internet, open the console (local mode), press the up arrow once, and run. Tapping **Save Offline** or **Local first** puts that command into the console history for you.
+4. Tap **Save Offline** again whenever the repo changes. The stored copy never updates itself.
 
 **Statuses**
 | Status | Meaning |
