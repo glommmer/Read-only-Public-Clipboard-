@@ -266,7 +266,7 @@
   },
   {
     "id": "mx4p78g226vk",
-    "text": "Removed old (5) and replaced with Peek bundles in storage fix. Adding peaking without razor is harder than I thought but there. You'll see that its over 999chars. Use (0) to install the fix and the peek so peek works for bundles in storage too",
+    "text": "Removed old (5) and replaced with Peek bundles in storage fix. Adding peaking without razor was harder than I thought but there. You'll see that its over 999chars. Use (0) to install the fix and so peek works for bundles in storage too. For offline enjoyers, use the Online Macro manager paste and tap Download offline",
     "ts": 1796129619845
   }
 ]
