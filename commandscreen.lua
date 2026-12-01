@@ -7,6 +7,10 @@
 --   Remove      = one-shot, never saved, never part of the clip's own Run
 --   Optional    = separate Install / Disable, not needed for the clip to count as enabled
 
+-- Offline use: tap "Save Offline" once while online (stores this file, btnplacer.lua and contents.json in
+-- the game's storage). "Local first / Online first" picks which copy is tried first; the other is the fallback.
+-- Open it offline later with MW_LO() (paste it once into the macro).
+
 local Screen = require "widgets/screen"
 local Widget = require "widgets/widget"
 local Text = require "widgets/text"
@@ -64,6 +68,129 @@ local function withHostTag(name, needsHost)
         return s .. " (host required)"
     end
     return s
+end
+
+---------------------------------------------------------------- offline store
+-- Text files live in the game's root storage (flat names, plain text, no subfolders).
+-- Big files are cut into chunks; an index file "mw_off_<name>" holds  chunks|length|hash.
+-- Mode file "mw_off_mode": "1" = use the offline copy first, anything else = try the network first.
+local OFF_CHUNK = 30000
+
+local function hashOf(s)
+    local h = 5381
+    for i = 1, #s do h = (h * 33 + s:byte(i)) % 4294967296 end
+    return string.format("%08x", h)
+end
+
+local function getP(name, cb)
+    local ok = pcall(function()
+        TheSim:GetPersistentString(name, function(o, d) cb(o and d or nil) end)
+    end)
+    if not ok then cb(nil) end
+end
+
+local function setP(name, data, cb)
+    local ok = pcall(function()
+        TheSim:SetPersistentString(name, data, false, function() if cb then cb() end end)
+    end)
+    if not ok and cb then cb() end
+end
+
+local function offSave(name, text, cb) -- cb(ok, info)
+    local parts = {}
+    for i = 1, math.max(1, #text), OFF_CHUNK do parts[#parts + 1] = text:sub(i, i + OFF_CHUNK - 1) end
+    local function step(i)
+        if i > #parts then
+            setP("mw_off_" .. name, #parts .. "|" .. #text .. "|" .. hashOf(text), function() cb(true, #text) end)
+            return
+        end
+        setP("mw_off_" .. name .. "_" .. i, parts[i], function() step(i + 1) end)
+    end
+    step(1)
+end
+
+local function offLoad(name, cb) -- cb(text) or cb(nil, why)
+    getP("mw_off_" .. name, function(idx)
+        local n, len, h = tostring(idx or ""):match("^(%d+)|(%d+)|(%x+)")
+        if not n then cb(nil, "no offline copy of " .. name) return end
+        n, len = tonumber(n), tonumber(len)
+        local acc = {}
+        local function step(i)
+            if i > n then
+                local t = table.concat(acc)
+                if #t == len and hashOf(t) == h then cb(t) else cb(nil, "offline " .. name .. " is damaged") end
+                return
+            end
+            getP("mw_off_" .. name .. "_" .. i, function(c)
+                if not c then cb(nil, "offline " .. name .. " is incomplete") return end
+                acc[i] = c
+                step(i + 1)
+            end)
+        end
+        step(1)
+    end)
+end
+
+-- One-line command that starts this screen from the stored copy (same text as MW_open_offline.txt).
+local OPENER = [==[TheSim:GetPersistentString([[mw_off_cs]],function(ok,x) local n=ok and x and tonumber(x:match([[^(%d+)|]])) if not n then Networking_SystemMessage([[no offline copy: tap Save Offline once]]) return end local t,i={},0 local function g() i=i+1 if i>n then local f,e=loadstring(table.concat(t),[[=mwoff]]) if not f then Networking_SystemMessage([[syntax: ]]..tostring(e)) return end local o,r=pcall(f) if not o then Networking_SystemMessage([[run: ]]..tostring(r)) end return end TheSim:GetPersistentString([[mw_off_cs_]]..i,function(k,d) if not k then Networking_SystemMessage([[offline copy incomplete]]) return end t[i]=d g() end) end g() end) --RUN]==]
+
+-- Put the opener into the console history so the console only needs: open, up-arrow, run (local mode).
+local function queueOpener()
+    local cs = rawget(_G, "ConsoleScreenSettings")
+    if not (cs and type(cs.AddLastExecutedCommand) == "function") then return false end
+    local ok = pcall(function()
+        cs:AddLastExecutedCommand(OPENER, false)
+        if type(cs.Save) == "function" then cs:Save() end
+    end)
+    return ok
+end
+
+-- cb(text, source). Network first unless the mode file says offline first; always falls back to the other.
+local function getText(url, name, cb)
+    local function net(fallback)
+        TheSim:QueryServer(url, function(a, b)
+            if a and b and #a > 0 then
+                cb(a, "online")
+            elseif fallback then
+                offLoad(name, function(t, why) cb(t, t and "offline copy" or why) end)
+            else
+                cb(nil, "fetch failed: " .. url)
+            end
+        end, "GET")
+    end
+    getP("mw_off_mode", function(m)
+        if m and m:sub(1, 1) == "1" then
+            offLoad(name, function(t) if t then cb(t, "offline copy") else net(false) end end)
+        else
+            net(true)
+        end
+    end)
+end
+
+-- Download the three files and store them; cb(done, msg)
+local function saveAllOffline(progress, cb)
+    local base = TEST_BASE:gsub("/+$", "")
+    local jobs = {
+        { JSON_URL, "json", "command list" },
+        { base .. "/btnplacer.lua", "bp", "button placer" },
+        { base .. "/commandscreen.lua", "cs", "macro manager" },
+    }
+    local function nextJob(i)
+        if i > #jobs then cb(true, "Offline copy saved (" .. #jobs .. " files).") return end
+        local u, n, lab = jobs[i][1], jobs[i][2], jobs[i][3]
+        progress("Downloading " .. lab .. " (" .. i .. "/" .. #jobs .. ")...")
+        TheSim:QueryServer(u, function(a, b)
+            if not (a and b and #a > 0) then cb(false, "Could not download " .. lab .. ": " .. u) return end
+            progress("Saving " .. lab .. " (" .. #a .. " chars)...")
+            offSave(n, a, function()
+                offLoad(n, function(t, why)
+                    if t ~= a then cb(false, "Check failed for " .. lab .. ": " .. tostring(why or "mismatch")) return end
+                    nextJob(i + 1)
+                end)
+            end)
+        end, "GET")
+    end
+    nextJob(1)
 end
 
 ---------------------------------------------------------------- matching (port of mw-compare)
@@ -578,6 +705,13 @@ local CS = Class(Screen, function(self)
     mkBtn(r, -170, -268, 140, 46, "Up", function() self:Scroll(-PER + 1) end)
     mkBtn(r, 170, -268, 140, 46, "Down", function() self:Scroll(PER - 1) end)
     mkBtn(r, 430, -268, 120, 46, "Button Placer", function() self:OpenMover() end, { .20, .34, .42, 1 })
+    mkBtn(r, -530, -268, 130, 46, "Save Offline", function() self:SaveOffline() end, { .25, .30, .42, 1 })
+    local _, mtxt = mkBtn(r, -385, -268, 130, 46, "...", function() self:ToggleMode() end, { .25, .30, .42, 1 })
+    self.modeText = mtxt
+    getP("mw_off_mode", function(m)
+        self.localFirst = m ~= nil and m:sub(1, 1) == "1"
+        self:ShowMode()
+    end)
     self.pgt = mkText(r, 0, -268, 22, "", 300, nil, { .9, .92, .96, 1 })
     self.msg = mkText(r, 0, -318, 21, "Drag the list or scrollbar, use the wheel, or Up/Down.", 1180, nil, { 1, .88, .55, 1 })
 
@@ -647,9 +781,9 @@ end)
 
 function CS:Reload()
     self:Msg("Reloading command list...")
-    TheSim:QueryServer(JSON_URL, function(a, b)
-        if not (a and b) then
-            self:Msg("Reload failed: could not fetch command list.")
+    getText(JSON_URL, "json", function(a, src)
+        if not a then
+            self:Msg("Reload failed: " .. tostring(src))
             return
         end
         local ok, j = pcall(function() return require("json").decode(a) end)
@@ -661,8 +795,35 @@ function CS:Reload()
         reindex()
         self.top = 1
         self:Refresh()
-        self:Msg("Command list reloaded.")
-    end, "GET")
+        self:Msg("Command list reloaded (" .. src .. ").")
+    end)
+end
+
+function CS:ShowMode()
+    pc(function() self.modeText:SetString(self.localFirst and "Local first" or "Online first") end)
+end
+
+function CS:ToggleMode()
+    self.localFirst = not self.localFirst
+    self:ShowMode()
+    setP("mw_off_mode", self.localFirst and "1" or "0", function()
+        if self.localFirst then
+            local q = queueOpener()
+            self:Msg("Offline copy is used first. " .. (q and "Console: open it, press up, run (local)." or "Could not add it to the console history; use MW_open_offline.txt."))
+        else
+            self:Msg("Network is tried first (falls back to the offline copy).")
+        end
+    end)
+end
+
+function CS:SaveOffline()
+    if self.savingOff then return end
+    self.savingOff = true
+    saveAllOffline(function(m) self:Msg(m) end, function(ok, m)
+        self.savingOff = false
+        if ok and queueOpener() then m = m .. " Opener is in the console history (up-arrow, local)." end
+        self:Msg(m)
+    end)
 end
 
 function CS:OpenMover()
@@ -670,10 +831,10 @@ function CS:OpenMover()
     rawset(_G, "MW_BP_OPENING", true)
     self:Msg("Loading button placer...")
     local url = TEST_BASE:gsub("/+$", "") .. "/btnplacer.lua"
-    TheSim:QueryServer(url, function(body, ok)
+    getText(url, "bp", function(body, src)
         rawset(_G, "MW_BP_OPENING", false)
-        if not (body and ok) then
-            self:Msg("Button placer failed to load: " .. url)
+        if not body then
+            self:Msg("Button placer failed to load: " .. tostring(src))
             return
         end
         local loader = rawget(_G, "loadstring")
@@ -716,7 +877,7 @@ function CS:OpenMover()
             self:Show()
             self:Msg("Button placer error: " .. tostring(runerr))
         end
-    end, "GET")
+    end)
 end
 
 function CS:RunRunner()
@@ -959,10 +1120,10 @@ local function open()
     rawset(_G, "MW_CSS_OPENING", true)
     TheSim:GetPersistentString("mw_macro", function(ok1, m)
         TheSim:GetPersistentString("mw_macro_off", function(ok2, o)
-            TheSim:QueryServer(JSON_URL, function(a, b)
-                if not (a and b) then
+            getText(JSON_URL, "json", function(a, src)
+                if not a then
                     rawset(_G, "MW_CSS_OPENING", false)
-                    say("test commands: fetch failed (" .. JSON_URL .. ")", false)
+                    say("test commands: " .. tostring(src), false)
                     return
                 end
                 local ok, j = pcall(function() return require("json").decode(a) end)
@@ -981,7 +1142,7 @@ local function open()
                     rawset(_G, "MW_CSS_INSTANCE", nil)
                     say("test commands screen: " .. tostring(e))
                 end
-            end, "GET")
+            end)
         end)
     end)
 end
