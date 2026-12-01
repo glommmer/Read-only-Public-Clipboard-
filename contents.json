@@ -2,11 +2,11 @@
   {
     "id": "clip-mx1xh90z-hmv1w",
     "number": "0",
-    "label": "IN-GAME COMMAND MANAGER",
+    "label": "IN-GAME MACRO MANAGER",
     "parts": [
       {
         "id": "part-mx1xh914-5xckc",
-        "label": "Open the command manager",
+        "label": "Open the macro manager",
         "mode": "local",
         "text": "_G.MW_TB = [[https://raw.githubusercontent.com/jarlini69420-bit/Read-only-Public-Clipboard-/main/]] function MW_L(u) u = u or [[https://raw.githubusercontent.com/jarlini69420-bit/Read-only-Public-Clipboard-/main/commandscreen.lua]] TheSim:QueryServer(u, function(a,b,c) if b and a then loadstring(a)() else print([[MW_L fetch failed]]) end end) end MW_L()",
         "placer": false
@@ -1182,7 +1182,7 @@
       },
       {
         "id": "part-mwzwxenq-ymeln",
-        "label": "Spawn 67 Moon Rock Idols",
+        "label": "Optional Spawn 67 Moon Rock Idols",
         "mode": "remote",
         "text": "local p=ThePlayer or ConsoleCommandPlayer() or AllPlayers[1] if not p then print([[NO PLAYER]]) else local x,y,z=p.Transform:GetWorldPosition() print([[SPAWNING AT]],x,z) local pts={{-3.5,2.5},{-4.3,2.1},{-4.8,1.2},{-5,0},{-5,-1.2},{-4.7,-2.2},{-4,-2.7},{-3.2,-2.6},{-2.6,-2},{-2.5,-1.1},{-2.8,-.3},{-3.5,0},{-4.3,-.2},{-4.8,-.8},{.5,2.7},{1.5,2.7},{2.5,2.7},{3.5,2.7},{4.3,2.5},{4.6,1.8},{4.3,.9},{3.7,.1},{3.1,-.8},{2.6,-1.7},{2.3,-2.7}} for i=1,67 do local e=SpawnPrefab([[moonrockidol]]) if e then local b=pts[(i-1)%#pts+1] local j=i>#pts and .28 or 0 e.Transform:SetPosition(x+b[1]+(j>0 and math.cos(i)*j or 0),0,z+b[2]+(j>0 and math.sin(i)*j or 0)) end end end --RUN",
         "placer": false
