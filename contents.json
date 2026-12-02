@@ -1,19 +1,19 @@
 [
   {
-    "id": "clip-mx1xh90z-hmv1w",
+    "id": "clip-0",
     "number": "0",
     "label": "IN-GAME MACRO MANAGER",
     "parts": [
       {
-        "id": "part-mx1xh914-5xckc",
+        "id": "part-0",
         "label": "Open the macro manager",
         "mode": "local",
         "text": "_G.MW_TB = [[https://raw.githubusercontent.com/jarlini69420-bit/Read-only-Public-Clipboard-/main/]] function MW_L(u) u = u or [[https://raw.githubusercontent.com/jarlini69420-bit/Read-only-Public-Clipboard-/main/commandscreen.lua]] TheSim:QueryServer(u, function(a,b,c) if b and a then loadstring(a)() else print([[MW_L fetch failed]]) end end) end MW_L()",
         "placer": false
       },
       {
-        "id": "part-mx2t2wab-e429w",
-        "label": "Optional macro runner after setup (8.2)",
+        "id": "part-1",
+        "label": "Optional macro runner after setup",
         "mode": "local",
         "text": "TheSim:GetPersistentString([[mw_macro]],function(ok,s) if not ok then Networking_SystemMessage([[no saved macro]]) return end local n,sk=0,0 local me=[[,]]..ThePlayer.prefab..[[,]] for l in s:gmatch(([[[^]]..string.char(10)..[[]+]])) do local c=l:sub(2) local t=c:match([[^@([%w_,]+)|]]) if t then c=c:sub(#t+3) end if not t or ([[,]]..t..[[,]]):find(me,1,true) then n=n+1 local o,e=pcall(function() if l:sub(1,1)==[[R]] then local x,_,z=TheSim:ProjectScreenPos(TheSim:GetPosition()) TheNet:SendRemoteExecute(c,x,z) else ExecuteConsoleCommand(c) end end) if not o then Networking_SystemMessage([[MWRUN: ]]..tostring(e)) end else sk=sk+1 end end Networking_SystemMessage([[MWRUN complete: ]]..n..[[ executed, ]]..sk..[[ skipped by character filter, ]]..(n+sk)..[[ total lines]]) end) --RUN",
         "placer": false
@@ -156,116 +156,29 @@
     ]
   },
   {
-    "id": "clip-13",
+    "id": "group-12",
     "number": "8",
-    "label": "SAVE ALL --M TAGGED COMMANDS TO PERSISTENT STORAGE",
+    "label": "AUTORUN",
     "parts": [
       {
-        "id": "part-13",
+        "id": "part-30",
+        "label": "Create the autorun controller and start/stop logic",
         "mode": "local",
-        "text": "TheSim:GetPersistentString([[mw_macro]],function(ok,old)local L,K={},{}local function add(l)local k=l:sub(2)if K[k]then L[K[k]]=l else L[#L+1]=l K[k]=#L end end if ok then for l in old:gmatch(([[[^]]..string.char(10)..[[]+]]))do add(l)end end for _,v in ipairs(ConsoleScreenSettings:GetConsoleHistory())do local s=v.str if s:find([[--M]],1,true)and not s:find([[--RUN]],1,true)and not s:find([[mw_macro]],1,true)and not s:find([[ConsoleScreenSettings]],1,true)then local t=s:match([[%-%-M:([%w_,]+)%s*$]])add((v.remote and [[R]]or [[L]])..(t and [[@]]..t..[[|]]or [[]])..s)end end TheSim:SetPersistentString([[mw_macro]],table.concat(L,string.char(10)),false)Networking_SystemMessage([[MW macro saved: ]]..#L..[[ lines]])end) --RUN",
-        "placer": false
-      }
-    ]
-  },
-  {
-    "id": "clip-14",
-    "number": "8.2",
-    "label": "RUN COMMANDS SAVED IN PERSISTENT STORAGE",
-    "parts": [
-      {
-        "id": "part-14",
-        "mode": "local",
-        "text": "TheSim:GetPersistentString([[mw_macro]],function(ok,s) if not ok then Networking_SystemMessage([[no saved macro]]) return end local n,sk=0,0 local me=[[,]]..ThePlayer.prefab..[[,]] for l in s:gmatch(([[[^]]..string.char(10)..[[]+]])) do local c=l:sub(2) local t=c:match([[^@([%w_,]+)|]]) if t then c=c:sub(#t+3) end if not t or ([[,]]..t..[[,]]):find(me,1,true) then n=n+1 local o,e=pcall(function() if l:sub(1,1)==[[R]] then local x,_,z=TheSim:ProjectScreenPos(TheSim:GetPosition()) TheNet:SendRemoteExecute(c,x,z) else ExecuteConsoleCommand(c) end end) if not o then Networking_SystemMessage([[MWRUN: ]]..tostring(e)) end else sk=sk+1 end end Networking_SystemMessage([[MWRUN complete: ]]..n..[[ executed, ]]..sk..[[ skipped by character filter, ]]..(n+sk)..[[ total lines]]) end) --RUN",
-        "placer": false
-      }
-    ]
-  },
-  {
-    "id": "clip-15",
-    "number": "8.3",
-    "label": "ADD NEW COMMANDS TO PERSISTENT STORAGE",
-    "parts": [
-      {
-        "id": "part-15",
-        "mode": "local",
-        "text": "TheSim:GetPersistentString([[mw_macro]],function(ok,old)if not ok then Networking_SystemMessage([[mw_macro unreadable: nothing saved]])return end TheSim:SetPersistentString([[mw_macro_sv]],old,false)local L,K={},{}local function add(l)local k=l:sub(2)if K[k]then L[K[k]]=l else L[#L+1]=l K[k]=#L end end for l in old:gmatch(([[[^]]..string.char(10)..[[]+]]))do add(l)end for _,v in ipairs(ConsoleScreenSettings:GetConsoleHistory())do local s=v.str if s:find([[--M]],1,true)and not s:find([[--RUN]],1,true)and not s:find([[mw_macro]],1,true)and not s:find([[ConsoleScreenSettings]],1,true)then local t=s:match([[%-%-M:([%w_,]+)%s*$]])add((v.remote and [[R]]or [[L]])..(t and [[@]]..t..[[|]]or [[]])..s)end end TheSim:SetPersistentString([[mw_macro]],table.concat(L,string.char(10)),false)Networking_SystemMessage([[MW macro saved: ]]..#L..[[ lines]])end) --RUN",
-        "placer": false
-      }
-    ]
-  },
-  {
-    "id": "clip-16",
-    "number": "8.3.2",
-    "label": "SAVE COMMANDS, THEN CLEAR CONSOLE HISTORY",
-    "parts": [
-      {
-        "id": "part-16",
-        "mode": "local",
-        "text": "TheSim:GetPersistentString([[mw_macro]],function(ok,old)if not ok then Networking_SystemMessage([[mw_macro unreadable: nothing saved]])return end TheSim:SetPersistentString([[mw_macro_sv]],old,false)local L,K={},{}local function add(l)local k=l:sub(2)if K[k]then L[K[k]]=l else L[#L+1]=l K[k]=#L end end for l in old:gmatch(([[[^]]..string.char(10)..[[]+]]))do add(l)end for _,v in ipairs(ConsoleScreenSettings:GetConsoleHistory())do local s=v.str if s:find([[--M]],1,true)and not s:find([[--RUN]],1,true)and not s:find([[ConsoleScreenSettings]],1,true)then local t=s:match([[%-%-M:([%w_,]+)%s*$]])add((v.remote and [[R]]or [[L]])..(t and [[@]]..t..[[|]]or [[]])..s)end end TheSim:SetPersistentString([[mw_macro]],table.concat(L,string.char(10)),false)Networking_SystemMessage([[MW macro saved: ]]..#L..[[ lines]])ConsoleScreenSettings:Reset()end) --RUN",
-        "placer": false
-      }
-    ]
-  },
-  {
-    "id": "clip-17",
-    "number": "8.4",
-    "label": "OVERWRITE SAVED COMMANDS FROM CONSOLE HISTORY",
-    "description": "Use when rebuilding the full setup, such as after repositioning buttons.",
-    "parts": [
-      {
-        "id": "part-17",
-        "mode": "local",
-        "text": "local L,K={},{} local function add(l) local k=l:sub(2,45) if not K[k] then L[#L+1]=l K[k]=true end end for _,v in ipairs(ConsoleScreenSettings:GetConsoleHistory()) do if v.str:find([[--M]],1,true) and not v.str:find([[--RUN]],1,true) then add((v.remote and [[R]] or [[L]])..v.str) end end TheSim:SetPersistentString([[mw_macro]],table.concat(L,string.char(10)),false) Networking_SystemMessage([[MW macro overwritten! Total lines: ]]..#L) --RUN",
-        "placer": false
-      }
-    ]
-  },
-  {
-    "id": "group-8-5-2",
-    "number": "8.5",
-    "label": "MANAGE MACRO IN YOUR BROWSER",
-    "parts": [
-      {
-        "id": "part-49",
-        "label": "Prepare the saved macro for browser upload",
-        "mode": "local",
-        "text": "function MW_Up() local Z=Networking_SystemMessage TheSim:GetPersistentString([[mw_macro]],function(ok,s) if not ok or not s then Z([[no mw_macro]]) return end local e=s:gsub([[\\]],[[\\\\]]):gsub([[\"]],[[\\\"]]):gsub(string.char(10),[[\\n]]):gsub(string.char(13),[[\\r]]):gsub(string.char(9),[[\\t]]) local b=[[{\"content\":\"]]..e..[[\",\"title\":\"DST macro\",\"language\":\"text\"}]] TheSim:QueryServer([[https://freepastebin.com/api/pastes]],function(r,k,c) if not k or c~=201 then Z([[upload failed ]]..tostring(c)..[[ ]]..tostring(r)) return end local u=r:match([[\"raw_url\"%s*:%s*\"([^\"]+)\"]]) local id=u and u:match([[/raw/([^%s\"]+)]]) if not id then Z([[uploaded but couldn't read ID: ]]..tostring(r)) return end Z([[uploaded ]]..id) if VisitURL then VisitURL([[https://jarlini69420-bit.github.io/Read-only-Public-Clipboard-/mw-compare.html?paste=]]..id,true) end end,[[POST]],b) end) end --M",
+        "text": "local P=ThePlayer local O=rawget(_G,[[MW_AR]]) if O and O.stop then O.stop() end local S=P.HUD.controls.virtualstick local A={on=false,hx=0,hy=0,pu=0} MW_AR=A function A.stop() A.on=false if S.touchID==nil then S.dirX,S.dirY,S.length=0,0,0 end if P._ar then P._ar.image:SetTint(1,1,1,.5) end end S.OrigOU=S.OrigOU or S.OnUpdate S.OnUpdate=function(s,dt) s.OrigOU(s,dt) if not A.on then return end local g=P.sg if g and g:HasStateTag([[attack]]) then A.stop() return end if s.touchID~=nil then if s.length>0 then A.hx,A.hy=s.dirX,s.dirY end elseif GetTime()<A.pu or (g and g:HasStateTag([[busy]])) then s.dirX,s.dirY,s.length=0,0,0 else s.dirX,s.dirY,s.length=A.hx,A.hy,(A.hx~=0 or A.hy~=0) and 1 or 0 end end --M",
         "placer": false
       },
       {
-        "id": "part-mwxfejl8-f13dt",
-        "label": "Apply a downloaded macro and verify its contents",
+        "id": "part-31",
+        "label": "Hook player actions into the autorun controller",
         "mode": "local",
-        "text": "function MW_Ck(x) local h=5381 for i=1,#x do h=(h*33+x:byte(i))%4294967296 end return string.format([[%08x]],h) end function MW_Go() local Z=Networking_SystemMessage local x=MW_DX if type(x)~=[[string]] or not x:match([=[^[LR]]=]) then Z([[nothing to apply. run MW_Dn() first]]) return end TheSim:GetPersistentString([[mw_macro]],function(ok,old) if ok and old then TheSim:SetPersistentString([[mw_macro_bak]],old,false) end TheSim:SetPersistentString([[mw_macro]],x,false) MW_DX=false Z([[mw_macro replaced, code ]]..MW_Ck(x)..[[, old kept as mw_macro_bak]]) end) end --M",
+        "text": "local P=ThePlayer local A=MW_AR local pc=P.components.playercontroller if not(A and pc) then Networking_SystemMessage([[ar2 fail]]) return end pc.OrigDA=pc.OrigDA or pc.DoAction pc.DoAction=function(s,a,...) if A.on and a and a.action then local i=a.action.id if i==[[EAT]] then A.pu=GetTime()+1.2 elseif i==[[EQUIP]] or i==[[UNEQUIP]] then A.pu=GetTime()+.3 elseif i~=[[LOOKAT]] and i~=[[WALKTO]] then A.stop() end end return pc.OrigDA(s,a,...) end --M",
         "placer": false
       },
       {
-        "id": "part-mwxfj36u-pvs3b",
-        "label": "Download and update the saved macro",
+        "id": "part-32",
+        "label": "Create the autorun control buttons",
         "mode": "local",
-        "text": "rawset(_G,[[MW_DX]],false); function MW_Dn(id) local Z=Networking_SystemMessage if type(id)~=[[string]] or id==[[]] then Z([[provide paste ID]]) return end TheSim:QueryServer([[https://freepastebin.com/raw/]]..id,function(r,ok,c) if not ok or c~=200 or type(r)~=[[string]] then Z([[download failed ]]..tostring(c)) return end if not r:match([=[^[LR]]=]) then Z([[invalid macro data]]) return end MW_DX=r Z([[downloaded ]]..#r..[[ chars, code ]]..MW_Ck(r)..[[. MW_Go() applies; old macro will be backed up]]) end) end --M",
-        "placer": false
-      },
-      {
-        "id": "part-50",
-        "label": "Run the upload/open-browser step",
-        "mode": "local",
-        "text": "MW_Up() --RUN",
-        "placer": false
-      }
-    ]
-  },
-  {
-    "id": "clip-54",
-    "number": "8.6",
-    "label": "RECOVER USING BACKUP AFTER AN 8.5 UPDATE",
-    "description": "This only undoes the most recent macro change. Use carefully.",
-    "parts": [
-      {
-        "id": "part-54",
-        "mode": "local",
-        "text": "TheSim:GetPersistentString([[mw_macro_bak]],function(ok,b) if not ok or not b or b==[[]] then Networking_SystemMessage([[no backup found]]) return end TheSim:GetPersistentString([[mw_macro]],function(ok2,c) if ok2 and c then TheSim:SetPersistentString([[mw_macro_bak]],c,false) end TheSim:SetPersistentString([[mw_macro]],b,false) local n=select(2,b:gsub(string.char(10),[[]]))+1 Networking_SystemMessage([[mw_macro restored: ]]..n..[[ lines, previous version kept as backup]]) end) end) --RUN",
+        "text": "local P=ThePlayer local c=P.HUD.controls local W,H=TheSim:GetScreenSize() local k,w=c:GetScale().x,c:GetWorldPosition() local r1,r2=P._rot and P._rot[1],P._rot and P._rot[2] local a=r1 and r1:GetPosition() local d=r2 and r2:GetPosition() local y=(c.inv.inv[1]:GetWorldPosition().y-34-w.y)/k local bx,by=(W-0.175*H-w.x)/k,y+75 if a and d and (a.x~=0 or a.y~=0) then bx,by=(a.x+d.x)/2,a.y+75 end if P._ar then P._ar:Kill() end local IB,Tx=require([[widgets/imagebutton]]),require([[widgets/text]]) local b=c:AddChild(IB([[images/hud.xml]],[[equip_slot.tex]],[[equip_slot.tex]],[[equip_slot.tex]])) b:SetPosition(bx,by) b:SetScale(r1 and r1:GetScale().x or 1.25) b.image:SetTint(1,1,1,.5) b:AddChild(Tx(NUMBERFONT,44,[[R]])) b:SetOnClick(function() local A=MW_AR if not A then return end if A.on then A.stop() else A.on=true b.image:SetTint(1,1,1,1) end end) P._ar=b --M",
         "placer": false
       }
     ]
@@ -355,6 +268,69 @@
     ]
   },
   {
+    "id": "clip-mx5hcac2-faocl",
+    "number": "12",
+    "label": "ACTION QUEUE: FERTILIZE (NEEDS AUTORUN CLIP 8, DO NOT INSTALL BEFORE AUTORUN)",
+    "parts": [
+      {
+        "id": "part-mx5hcac2-ni6ck",
+        "label": "Create the action queue state and helpers",
+        "mode": "local",
+        "text": "local P=ThePlayer local O=rawget(_G,[[MW_AQ]]) if O and O.off then pcall(O.off) end local A={q={},tries=0,R=rawget(_G,[[MW_AQR]]) or 80,D=rawget(_G,[[MW_AQD]]) or 1.7,F={[[poop]],[[guano]],[[spoiled_food]]}} rawset(_G,[[MW_AQ]],A) function A.say(m) pcall(function() P.components.talker:Say(m,2) end) end function A.tint(e,o) pcall(function() if e:IsValid() then local v=o and .8 or 0 e.AnimState:SetAddColour(v,v,v,1) end end) end function A.fert() for _,f in ipairs(A.F) do local i pcall(function() i=P.replica.inventory:FindItem(function(x) return x.prefab==f end) end) if i then return i end end end function A.can(e,i) if not(e and i and e:IsValid()) then return false end local a={} pcall(function() i:CollectActions([[USEITEM]],P,e,a,true) end) for _,v in ipairs(a) do if v==ACTIONS.FERTILIZE or v.id==[[FERTILIZE]] then return true end end return false end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mx5he8gz-zykch",
+        "label": "Add stop, clear and skip",
+        "mode": "local",
+        "text": "local A=MW_AQ function A.stopwalk() local R=rawget(_G,[[MW_AR]]) if A.walking and R and R.stop then R.stop() end A.walking=false end function A.clear() for _,e in ipairs(A.q) do A.tint(e,false) end A.q={} A.t0,A.fa,A.tries=nil,nil,0 if A.task then A.task:Cancel() A.task=nil end A.stopwalk() end function A.skip() local e=table.remove(A.q,1) if e then A.tint(e,false) end A.t0,A.fa,A.tries=nil,nil,0 end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mx5hezqj-wbi10",
+        "label": "Add the fertilize command (sent to the server)",
+        "mode": "local",
+        "text": "local A=MW_AQ function A.fire(e,it) local x,y,z=e.Transform:GetWorldPosition() TheNet:SendRemoteExecute(string.format([=[local p=ConsoleCommandPlayer() local f,pf=%q,%q local b,bd for _,e in ipairs(TheSim:FindEntities(%f,0,%f,1.5,nil,{[[INLIMBO]]})) do if e.prefab==f then local d=e:GetDistanceSqToPoint(%f,0,%f) if not bd or d<bd then b,bd=e,d end end end local it=p.components.inventory:FindItem(function(i) return i.prefab==pf end) if b and it then p.components.locomotor:PushAction(BufferedAction(p,b,ACTIONS.FERTILIZE,it),true) end]=],e.prefab,it.prefab,x,z,x,z),x,z) end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mx5hflsb-xg0d4",
+        "label": "Add the walk step (uses autorun, clip 12)",
+        "mode": "local",
+        "text": "local A=MW_AQ function A.walk(dx,dz,d) local R=rawget(_G,[[MW_AR]]) if not R then A.say([[need autorun (clip 12)]]) A.clear() A.on=false return end local r,u=TheCamera:GetRightVec(),TheCamera:GetDownVec() R.hx=(dx*r.x+dz*r.z)/d R.hy=-(dx*u.x+dz*u.z)/d R.on=true A.walking=true end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mx5hg6hf-hivbk",
+        "label": "Add the queue loop",
+        "mode": "local",
+        "text": "local P=ThePlayer local A=MW_AQ function A.tick() if not A.on or P~=ThePlayer then A.clear() return end if P.HUD.controls.virtualstick.touchID~=nil then A.say([[queue cancelled]]) A.clear() return end local c=A.q[1] if not c then A.clear() return end local it=A.fert() if not it then A.say([[no manure/guano/rot]]) A.clear() return end if not A.can(c,it) then A.skip() return end local n=GetTime() A.t0=A.t0 or n if n-A.t0>25 then A.skip() return end local x,y,z=c.Transform:GetWorldPosition() local px,py,pz=P.Transform:GetWorldPosition() local dx,dz=x-px,z-pz local d=math.sqrt(dx*dx+dz*dz) if d<=A.D then A.stopwalk() local g=P.sg if g and g:HasStateTag([[busy]]) then return end if not A.fa or n-A.fa>1.4 then if A.tries>=3 then A.skip() return end A.tries=A.tries+1 A.fa=n A.fire(c,it) end else A.walk(dx,dz,math.max(d,.001)) end end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mx5hge8z-kh6p6",
+        "label": "Add the queue builder (tint and order)",
+        "mode": "local",
+        "text": "local P=ThePlayer local A=MW_AQ function A.start(t,it) local x,y,z=t.Transform:GetWorldPosition() local w=t:HasTag([[withered]]) local c={} for _,e in ipairs(TheSim:FindEntities(x,0,z,A.R,nil,{[[INLIMBO]],[[FX]]})) do if e~=t and e.prefab==t.prefab and e:HasTag([[withered]])==w and A.can(e,it) then c[#c+1]=e end end local q,px,pz={t},x,z while #c>0 do local bi,bd for i,e in ipairs(c) do local ex,ey,ez=e.Transform:GetWorldPosition() local d=(ex-px)^2+(ez-pz)^2 if not bd or d<bd then bi,bd=i,d end end local e=table.remove(c,bi) q[#q+1]=e local ex,ey,ez=e.Transform:GetWorldPosition() px,pz=ex,ez end A.q=q for _,e in ipairs(q) do A.tint(e,true) end A.t0,A.fa,A.tries=nil,nil,0 A.say(#q..[[ queued]]) if A.task then A.task:Cancel() end A.task=P:DoPeriodicTask(.15,A.tick) end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mx5hgvbn-44li1",
+        "label": "Add the tap handler",
+        "mode": "local",
+        "text": "local P=ThePlayer local A=MW_AQ local T={} A.h1=TheInput:AddTouchStartHandler(function(i,x,y) T[i]={x,y} end) A.h2=TheInput:AddTouchEndHandler(function(i,x,y) if P~=ThePlayer or not A.on or #A.q>0 then return end local s=T[i] T[i]=nil if not s or math.abs(s[1]-x)+math.abs(s[2]-y)>25 or TheInput:GetHUDEntityAtPoint(x,y) then return end local wx,wy,wz=TheSim:ProjectScreenPos(x,y) if not wx then return end local it=A.fert() if not it then A.say([[no manure/guano/rot]]) return end local b,bd for _,e in ipairs(TheSim:FindEntities(wx,0,wz,2.5,nil,{[[INLIMBO]],[[FX]]})) do if A.can(e,it) then local ex,ey,ez=e.Transform:GetWorldPosition() local d=(ex-wx)^2+(ez-wz)^2 if not bd or d<bd then b,bd=e,d end end end if b then A.start(b,it) end end) --M",
+        "placer": false
+      },
+      {
+        "id": "part-mx5hhq4z-gvzq1",
+        "label": "Create the action queue toggle button",
+        "mode": "local",
+        "text": "local P=ThePlayer local A=MW_AQ local T=P.HUD.controls.right_root if P._aq then pcall(function() P._aq:Kill() end) end local b=T:AddChild(require([[widgets/imagebutton]])(GetInventoryItemAtlas([[poop.tex]]),[[poop.tex]])) P._aq=b local W,H=TheSim:GetScreenSize() local w=T:GetWorldPosition() local k=T:GetWorldScale().x b:ForceImageSize(70/k,70/k) b:SetPosition((W*.694-w.x)/k,(H*.31-w.y)/k) b.image:SetTint(1,1,1,.5) b:SetOnClick(function() A.on=not A.on if not A.on then A.clear() end b.image:SetTint(1,1,1,A.on and 1 or .5) A.say(A.on and [[queue: tap a plant]] or [[queue off]]) end) function A.off() A.on=false A.clear() pcall(function() A.h1:Remove() end) pcall(function() A.h2:Remove() end) pcall(function() b:Kill() end) if P._aq==b then P._aq=nil end end --M",
+        "placer": false
+      }
+    ]
+  },
+  {
     "id": "clip-28",
     "number": "11",
     "label": "DELETE COMMANDS WITHOUT --M TAGS",
@@ -381,34 +357,6 @@
     ]
   },
   {
-    "id": "group-12",
-    "number": "12",
-    "label": "AUTORUN",
-    "parts": [
-      {
-        "id": "part-30",
-        "label": "Create the autorun controller and start/stop logic",
-        "mode": "local",
-        "text": "local P=ThePlayer local O=rawget(_G,[[MW_AR]]) if O and O.stop then O.stop() end local S=P.HUD.controls.virtualstick local A={on=false,hx=0,hy=0,pu=0} MW_AR=A function A.stop() A.on=false if S.touchID==nil then S.dirX,S.dirY,S.length=0,0,0 end if P._ar then P._ar.image:SetTint(1,1,1,.5) end end S.OrigOU=S.OrigOU or S.OnUpdate S.OnUpdate=function(s,dt) s.OrigOU(s,dt) if not A.on then return end local g=P.sg if g and g:HasStateTag([[attack]]) then A.stop() return end if s.touchID~=nil then if s.length>0 then A.hx,A.hy=s.dirX,s.dirY end elseif GetTime()<A.pu or (g and g:HasStateTag([[busy]])) then s.dirX,s.dirY,s.length=0,0,0 else s.dirX,s.dirY,s.length=A.hx,A.hy,(A.hx~=0 or A.hy~=0) and 1 or 0 end end --M",
-        "placer": false
-      },
-      {
-        "id": "part-31",
-        "label": "Hook player actions into the autorun controller",
-        "mode": "local",
-        "text": "local P=ThePlayer local A=MW_AR local pc=P.components.playercontroller if not(A and pc) then Networking_SystemMessage([[ar2 fail]]) return end pc.OrigDA=pc.OrigDA or pc.DoAction pc.DoAction=function(s,a,...) if A.on and a and a.action then local i=a.action.id if i==[[EAT]] then A.pu=GetTime()+1.2 elseif i==[[EQUIP]] or i==[[UNEQUIP]] then A.pu=GetTime()+.3 elseif i~=[[LOOKAT]] and i~=[[WALKTO]] then A.stop() end end return pc.OrigDA(s,a,...) end --M",
-        "placer": false
-      },
-      {
-        "id": "part-32",
-        "label": "Create the autorun control buttons",
-        "mode": "local",
-        "text": "local P=ThePlayer local c=P.HUD.controls local W,H=TheSim:GetScreenSize() local k,w=c:GetScale().x,c:GetWorldPosition() local r1,r2=P._rot and P._rot[1],P._rot and P._rot[2] local a=r1 and r1:GetPosition() local d=r2 and r2:GetPosition() local y=(c.inv.inv[1]:GetWorldPosition().y-34-w.y)/k local bx,by=(W-0.175*H-w.x)/k,y+75 if a and d and (a.x~=0 or a.y~=0) then bx,by=(a.x+d.x)/2,a.y+75 end if P._ar then P._ar:Kill() end local IB,Tx=require([[widgets/imagebutton]]),require([[widgets/text]]) local b=c:AddChild(IB([[images/hud.xml]],[[equip_slot.tex]],[[equip_slot.tex]],[[equip_slot.tex]])) b:SetPosition(bx,by) b:SetScale(r1 and r1:GetScale().x or 1.25) b.image:SetTint(1,1,1,.5) b:AddChild(Tx(NUMBERFONT,44,[[R]])) b:SetOnClick(function() local A=MW_AR if not A then return end if A.on then A.stop() else A.on=true b.image:SetTint(1,1,1,1) end end) P._ar=b --M",
-        "placer": false
-      }
-    ]
-  },
-  {
     "id": "group-13",
     "number": "13",
     "label": "ONE-TAP SPELLWHEEL",
@@ -423,7 +371,7 @@
       },
       {
         "id": "part-34",
-        "label": "Enable spell selection by swiping the virtual D-pad",
+        "label": "Optional Enable spell selection by swiping the virtual D-pad",
         "mode": "local",
         "text": "local C=ThePlayer.HUD.controls local s=C.virtualstick local w=C.spellwheel if s.hk then return end s.hk=1 local m,e,o=s.OnTouchMove,s.OnTouchEnd,w.overlay.OnControl w.overlay.OnControl=function(a,c,d) if d and TheInput.GetScreenPosition and s:IsTouchPositionOnStick(TheInput:GetScreenPosition():Get()) then return true end return o(a,c,d) end s.OnTouchMove=function(a,i,x,y) m(a,i,x,y) if w.isopen and i==a.touchID then a.dirX=0 a.dirY=0 local t=w.activeitems local n=#t local c=TWOPI/n local g=math.atan2(a.lastXPos,a.lastYPos)+c/2 if g<0 then g=g+TWOPI end local k=a.length>.3 and math.floor(g/c)%n+1 or 0 if k~=w.cur_cell_index then w.cur_cell_index=0 if t[k] and t[k].widget:IsEnabled() then t[k].widget:SetFocus() w.cur_cell_index=k end end end end s.OnTouchEnd=function(a,i,x,y) local c=w.isopen and i==a.touchID and w.cur_cell_index local r=e(a,i,x,y) if c and c>0 then w.activeitems[c].widget.onclick() end return r end --M:waxwell,wendy,willow,winona",
         "placer": false
@@ -859,7 +807,7 @@
   {
     "id": "clip-91",
     "number": "29",
-    "label": "REMOVE MOGGLES NIGHT TINT",
+    "label": "REMOVE MOGGLES NIGHT TINT (WILL BREAK OTHER FITLERS ATM)",
     "parts": [
       {
         "id": "part-91",
@@ -1125,6 +1073,41 @@
         "id": "part-97",
         "mode": "remote",
         "text": "c_save()TheWorld:DoTaskInTime(2,function()c_announce([[Done saving!]])end)--RUN",
+        "placer": false
+      }
+    ]
+  },
+  {
+    "id": "group-8-5-2",
+    "number": "M9",
+    "label": "MANAGE MACRO IN YOUR BROWSER",
+    "parts": [
+      {
+        "id": "part-49",
+        "label": "Prepare the saved macro for browser upload",
+        "mode": "local",
+        "text": "function MW_Up() local Z=Networking_SystemMessage TheSim:GetPersistentString([[mw_macro]],function(ok,s) if not ok or not s then Z([[no mw_macro]]) return end local e=s:gsub([[\\]],[[\\\\]]):gsub([[\"]],[[\\\"]]):gsub(string.char(10),[[\\n]]):gsub(string.char(13),[[\\r]]):gsub(string.char(9),[[\\t]]) local b=[[{\"content\":\"]]..e..[[\",\"title\":\"DST macro\",\"language\":\"text\"}]] TheSim:QueryServer([[https://freepastebin.com/api/pastes]],function(r,k,c) if not k or c~=201 then Z([[upload failed ]]..tostring(c)..[[ ]]..tostring(r)) return end local u=r:match([[\"raw_url\"%s*:%s*\"([^\"]+)\"]]) local id=u and u:match([[/raw/([^%s\"]+)]]) if not id then Z([[uploaded but couldn't read ID: ]]..tostring(r)) return end Z([[uploaded ]]..id) if VisitURL then VisitURL([[https://jarlini69420-bit.github.io/Read-only-Public-Clipboard-/mw-compare.html?paste=]]..id,true) end end,[[POST]],b) end) end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mwxfejl8-f13dt",
+        "label": "Apply a downloaded macro and verify its contents",
+        "mode": "local",
+        "text": "function MW_Ck(x) local h=5381 for i=1,#x do h=(h*33+x:byte(i))%4294967296 end return string.format([[%08x]],h) end function MW_Go() local Z=Networking_SystemMessage local x=MW_DX if type(x)~=[[string]] or not x:match([=[^[LR]]=]) then Z([[nothing to apply. run MW_Dn() first]]) return end TheSim:GetPersistentString([[mw_macro]],function(ok,old) if ok and old then TheSim:SetPersistentString([[mw_macro_bak]],old,false) end TheSim:SetPersistentString([[mw_macro]],x,false) MW_DX=false Z([[mw_macro replaced, code ]]..MW_Ck(x)..[[, old kept as mw_macro_bak]]) end) end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mwxfj36u-pvs3b",
+        "label": "Download and update the saved macro",
+        "mode": "local",
+        "text": "rawset(_G,[[MW_DX]],false); function MW_Dn(id) local Z=Networking_SystemMessage if type(id)~=[[string]] or id==[[]] then Z([[provide paste ID]]) return end TheSim:QueryServer([[https://freepastebin.com/raw/]]..id,function(r,ok,c) if not ok or c~=200 or type(r)~=[[string]] then Z([[download failed ]]..tostring(c)) return end if not r:match([=[^[LR]]=]) then Z([[invalid macro data]]) return end MW_DX=r Z([[downloaded ]]..#r..[[ chars, code ]]..MW_Ck(r)..[[. MW_Go() applies; old macro will be backed up]]) end) end --M",
+        "placer": false
+      },
+      {
+        "id": "part-50",
+        "label": "Optional Run the upload/open-browser step",
+        "mode": "local",
+        "text": "MW_Up() --RUN",
         "placer": false
       }
     ]

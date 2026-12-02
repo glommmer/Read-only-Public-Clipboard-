@@ -10,11 +10,6 @@
     "ts": 1794535342489
   },
   {
-    "id": "mweqgj4top2s",
-    "text": "Quick link to move buttons in placer. It pastes the command automatically to the placer page! Removed outdated commands in placer.",
-    "ts": 1794559612637
-  },
-  {
     "id": "mwf0jnx6mi5e",
     "text": "Added (24) Stack and group up same items triggered on item drop. For the floor hoarders! Skips lightbugs and anything alive to prevent happy little accidents",
     "ts": 1794576554970
@@ -38,16 +33,6 @@
     "id": "mwiydcu7xlkz",
     "text": "Added (MISC) One tap Console screen open. trying to also make it auto pull up keyboard automatically too if possible",
     "ts": 1794814766143
-  },
-  {
-    "id": "mwjafk9qcrk7",
-    "text": "Added (8.7) Macro Cleaner to attempt to clean up the macro with old duplicates or older commands with the old positions. Still experimental",
-    "ts": 1794835024478
-  },
-  {
-    "id": "mwk7bh51z3y9",
-    "text": "Fixed (8.6) Forgotten labels and changed number range in cmd to placeholder",
-    "ts": 1794890261126
   },
   {
     "id": "mwk7w29oi82f",
@@ -90,31 +75,6 @@
     "ts": 1795119051384
   },
   {
-    "id": "mwnzk55gxb1k",
-    "text": "Added (8.7) Recover from the most recent 8.6 deletion\nFixed (8.6) Placeholder to a truly magnificent number. Both have been tested",
-    "ts": 1795119093268
-  },
-  {
-    "id": "mwnzl7yope84",
-    "text": "Updated (8.2) runner to check character and filter the character specific commands",
-    "ts": 1795119143568
-  },
-  {
-    "id": "mwo3ukuvj5ag",
-    "text": "Updated clipboard to have character counts to make it easier to identify which specific command you have in the list made by (8.5)",
-    "ts": 1795126298647
-  },
-  {
-    "id": "mwo4fd7jjbbo",
-    "text": "Updated (8.1) Use only once, to create the persistent string(macro) as this has no guards against read fails. Disregard if you already have a macro (ran 8.1/8.3s before)",
-    "ts": 1795127268511
-  },
-  {
-    "id": "mwomyonahq4j",
-    "text": "Reordered some commands. Because I mistakenly added new commands at the bottom.",
-    "ts": 1795158402886
-  },
-  {
     "id": "mwopo9plifky",
     "text": "Added (34) Abby accidental attack prevention",
     "ts": 1795162955818
@@ -128,21 +88,6 @@
     "id": "mwqzjkjxnjaq",
     "text": "Added (35) WX Scout drone icon when  one or both (shows 2)  are done exploring/idle",
     "ts": 1795300465103
-  },
-  {
-    "id": "mwu9n6fhua5f",
-    "text": "Added (8.5.2) a new \"lister\" that exports your current macro then lists it in a webpage instead, no more need for chatscreen+ using freepastebin. Removed outdated info when ntfy was used in test server",
-    "ts": 1795498828109
-  },
-  {
-    "id": "mwucpfqanhcl",
-    "text": "Added (8.5.3) Download your edited macro from browser. Why all this? Just to see if its possible. This and 8.5.2 can be called with just functions after setup and save",
-    "ts": 1795503972322
-  },
-  {
-    "id": "mwukjdyf8qvs",
-    "text": "Added mw-compare.html. To use, run and save (8.5.2) and (8.5.3) using (8.3.2) - updated to not have a mw_macro check so cmds needing it will be saved. The new helper page can view/add/edit/delete/reorder the commands. To edit a command, Tap the L or R label on a command. Others should be self explanatory I hope",
-    "ts": 1795517127017
   },
   {
     "id": "mwumb1g1qctg",
@@ -178,16 +123,6 @@
     "id": "mwxm2mw0zkyp",
     "text": "Clipboard Update to make the multipart commands easier to run. By the way, try the glorious new updates' CONSOLE PASTE BUTTON. We eating good folks! Thank the devs by rating the game and leave a polite review. They also fixed the curly brackets. The paste button should remove three tap actions per command (open keyboard, paste, close keyboard)",
     "ts": 1795701103200
-  },
-  {
-    "id": "mwxm5baats8g",
-    "text": "Updated JSON structure, reordered stuff and relabeled MISC and TEST SERVER cards to M# and T#. REMOVED old commands  lister and deleter in favor of (8.5)\n\nStructure changed for my test server editor page",
-    "ts": 1795701228130
-  },
-  {
-    "id": "mwxm9r3fi0hb",
-    "text": "Updated (8.5) compare html to auto fetch when valid input is in their fields. No longer requires compare to view your commands, HIT detection improvements and label fixes",
-    "ts": 1795701435243
   },
   {
     "id": "mwy660hv4xgp",
@@ -251,7 +186,7 @@
   },
   {
     "id": "mx3nw91r686x",
-    "text": "Note: disabling commands using (0) works but requires you to dc and reconnect or go into or out of caves then run macro 8.2 or RUN MACRO btn to take effect.",
+    "text": "Note: disabling commands using (0) works but requires you to dc and reconnect or go into or out of caves then run macro 0.2 or RUN MACRO btn to take effect.",
     "ts": 1796066961615
   },
   {
@@ -268,5 +203,15 @@
     "id": "mx4p78g226vk",
     "text": "Removed old (5) and replaced with Peek bundles in storage fix. Adding peaking without razor was harder than I thought but there. You'll see that its over 999chars. Use (0) to install the fix and so peek works for bundles in storage too. For offline enjoyers, use the Online Macro manager paste and tap Download offline",
     "ts": 1796129619845
+  },
+  {
+    "id": "mx5k5k7b7auf",
+    "text": "Deleted old (8)s and moved 12 Autorun as the new 8. Hopefully, this will avoid people installing cmds that require Autorun: 12 AQ Fertilize, 21 Autohitch",
+    "ts": 1796181609863
+  },
+  {
+    "id": "mx5kitsvobw5",
+    "text": "Updated (15) Optional from being auto-installed with spellwheel cmd.",
+    "ts": 1796182228831
   }
 ]

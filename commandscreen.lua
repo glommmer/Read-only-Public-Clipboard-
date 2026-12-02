@@ -582,20 +582,14 @@ local COL = {
 }
 local MAIN = { on = "Disable", off = "Enable", none = "Install" }
 -- Internal runner/save/restore helpers are invoked through dedicated controls, not listed as clips.
-local HIDDEN = { ["8.2"] = true, ["8.3"] = true, ["8.3.2"] = true }
+local HIDDEN = { }
 -- Clips whose "number" appears here are pushed to the bottom of every filter (in order).
 local DEPRIORITIZE = {
     ["0"] = true,
-    ["8"] = true,
-    ["8.2"] = true,
-    ["8.3"] = true,
-    ["8.3.2"] = true,
-    ["8.4"] = true,
-    ["8.5"] = true,
-    ["8.6"] = true,
     ["11"] = true,
     ["11.2"] = true,
     ["18"] = true,
+    ["29"] = true,
 }
 
 local function mkText(parent, x, y, size, str, w, left, col)
@@ -880,17 +874,24 @@ function CS:OpenMover()
 end
 
 function CS:RunRunner()
-    for _, c in ipairs(D.clips) do
-        if c.num == "8.2" then
-            local p = c.parts and c.parts[1]
-            if p and p.text then
-                self:Msg("Running 8.2 macro runner...")
-                execPart(p, "8.2")
-                return
-            end
-        end
-    end
-    self:Msg("Runner 8.2 was not found in the loaded command list.")
+ for _, c in ipairs(D.clips or {}) do
+ if c.num == "0" and c.parts then
+ local p
+ for _, part in ipairs(c.parts) do
+ if part.id == "part-1" then
+ p = part
+ break
+ end
+ end
+ p = p or c.parts[2]
+ if p and p.text then
+ self:Msg("Running 0.2 macro runner...")
+ execPart(p, p.id or "part-1")
+ return
+ end
+ end
+ end
+ self:Msg("Runner 0.2 was not found in the loaded command list.")
 end
 
 function CS:Msg(m)
@@ -985,8 +986,8 @@ function CS:Row(i, e)
     local r, rw = self.root, self.rw
 
     rw[#rw + 1] = mkBox(r, -17, y, 1140, 58, .16, .19, .25, .95)
-    local title = withHostTag(c.num .. "  " .. c.label, c.needsHost)
-    rw[#rw + 1] = mkText(r, -229, y, 24, title:sub(1, 56), 690, true, { .95, .96, .98, 1 })
+    local title = withHostTag(c.num .. "  " .. c.label, c.needsHost, 58)
+	rw[#rw + 1] = mkText(r, -264, y, 21, title, 620, true, { .95, .96, .98, 1 })
 
     local lab = s == "on" and (ch > 0 and "enabled (edited)" or "enabled")
         or s == "off" and "disabled"
@@ -1018,8 +1019,8 @@ function CS:XRow(i, e)
     end
 
     rw[#rw + 1] = mkBox(r, -17, y, 1140, 58, .12, .15, .20, .95)
-    local xtitle = withHostTag("> " .. tostring(x.p.label or x.kind), partNeedsHost(x.p))
-    rw[#rw + 1] = mkText(r, -205, y, 22, xtitle:sub(1, 60), 640, true, { .82, .86, .92, 1 })
+    local xtitle = withHostTag("> " .. tostring(x.p.label or x.kind), partNeedsHost(x.p), 56)
+	rw[#rw + 1] = mkText(r, -235, y, 20, xtitle, 580, true, { .82, .86, .92, 1 })
 
     local lab, col, main
     if x.kind == "alternative" and x.pi then

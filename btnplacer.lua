@@ -31,6 +31,7 @@ local PRETTY = {
     ["_mw[1]"] = "Transfer: Chest",
     ["_mw[2]"] = "Transfer: Cookpot",
     ["_mb"] = "Mount HP Badge",
+    ["_aq"] = "Action Queue (fertilize)",
     ["C.MW_cb"] = "One-Tap Console",
     ["C.ab"] = "Spellbook / Ability",
     ["C.ab1"] = "Wanda: Heal Watch",
@@ -49,7 +50,7 @@ local ALWAYS_INVIS = {
 
 -- Only these roots are considered "HUD buttons worth moving"
 local ALLOW_PREFIX = {
-    _qb = true, _ar = true, _rot = true, _mw = true, _mb = true,
+    _qb = true, _ar = true, _rot = true, _mw = true, _mb = true, _aq = true,
 }
 local ALLOW_C = {
     MW_cb = true, ab = true, ab1 = true, ab2 = true, bl = true, bm = true,
