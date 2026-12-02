@@ -10,6 +10,20 @@ local Text = require "widgets/text"
 local Image = require "widgets/image"
 local ImageButton = require "widgets/imagebutton"
 
+local function _pc(f, ...)
+    local ok, res = pcall(f, ...)
+    return ok and res or nil
+end
+local TEMPLATES = _pc(function() return require "widgets/redux/templates" end)
+local UICOLOURS = rawget(_G, "UICOLOURS") or {
+    GOLD = {1, .8, .2, 1},
+    GOLD_SELECTED = {1, .84, .3, 1},
+    GOLD_UNIMPORTANT = {.8, .7, .5, 1},
+    WHITE = {1, 1, 1, 1},
+}
+local HEADERFONT = rawget(_G, "HEADERFONT") or UIFONT
+local CHATFONT = rawget(_G, "CHATFONT") or UIFONT
+
 local STEPS = { 1, 5, 10, 25, 50 }
 local POS_KEY = "mw_bp_pos"
 local NL = string.char(10)
@@ -350,8 +364,8 @@ end)
 loadPos()
 
 ---------------------------------------------------------------- UI helpers
-local function mkText(parent, x, y, size, str, width, colour)
-    local t = parent:AddChild(Text(UIFONT, size, ""))
+local function mkText(parent, x, y, size, str, width, colour, font)
+    local t = parent:AddChild(Text(font or CHATFONT, size, ""))
     t:SetPosition(x, y)
     if width then safe(function() t:SetRegionSize(width, size + 12) end) end
     if colour then safe(function() t:SetColour(colour[1], colour[2], colour[3], colour[4] or 1) end) end
@@ -367,15 +381,24 @@ local function mkBox(parent, x, y, w, h, alpha)
     return b
 end
 
+-- Gold DST buttons when StandardButton exists; warm parchment fallback otherwise.
 local function mkBtn(parent, x, y, w, h, label, fn, tint)
+    if TEMPLATES and TEMPLATES.StandardButton then
+        local b = parent:AddChild(TEMPLATES.StandardButton(fn, label, {w, h}))
+        b:SetPosition(x, y)
+        return b
+    end
     local b = parent:AddChild(ImageButton("images/global.xml", "square.tex", "square.tex", "square.tex"))
     b:SetPosition(x, y)
     if b.image then
         b.image:ScaleToSize(w, h)
-        b.image:SetTint(tint and tint[1] or .20, tint and tint[2] or .25, tint and tint[3] or .32, 1)
+        local r, g, bl = .42, .32, .18
+        if tint then r, g, bl = tint[1], tint[2], tint[3] end
+        b.image:SetTint(r, g, bl, 1)
     end
-    local t = b:AddChild(Text(UIFONT, 25, ""))
+    local t = b:AddChild(Text(CHATFONT, 22, ""))
     t:SetString(label)
+    safe(function() t:SetColour(UICOLOURS.GOLD_SELECTED[1], UICOLOURS.GOLD_SELECTED[2], UICOLOURS.GOLD_SELECTED[3], 1) end)
     b:SetOnClick(fn)
     return b
 end
@@ -383,14 +406,23 @@ end
 -- Hold-to-repeat (first step immediately, then every `rate` seconds while held)
 local function mkHoldBtn(parent, x, y, w, h, label, fn, tint, rate)
     rate = rate or 0.07
-    local b = parent:AddChild(ImageButton("images/global.xml", "square.tex", "square.tex", "square.tex"))
-    b:SetPosition(x, y)
-    if b.image then
-        b.image:ScaleToSize(w, h)
-        b.image:SetTint(tint and tint[1] or .20, tint and tint[2] or .25, tint and tint[3] or .32, 1)
+    local b
+    if TEMPLATES and TEMPLATES.StandardButton then
+        b = parent:AddChild(TEMPLATES.StandardButton(function() end, label, {w, h}))
+        b:SetPosition(x, y)
+    else
+        b = parent:AddChild(ImageButton("images/global.xml", "square.tex", "square.tex", "square.tex"))
+        b:SetPosition(x, y)
+        if b.image then
+            b.image:ScaleToSize(w, h)
+            local r, g, bl = .42, .32, .18
+            if tint then r, g, bl = tint[1], tint[2], tint[3] end
+            b.image:SetTint(r, g, bl, 1)
+        end
+        local tx = b:AddChild(Text(CHATFONT, 22, ""))
+        tx:SetString(label)
+        safe(function() tx:SetColour(UICOLOURS.GOLD_SELECTED[1], UICOLOURS.GOLD_SELECTED[2], UICOLOURS.GOLD_SELECTED[3], 1) end)
     end
-    local tx = b:AddChild(Text(UIFONT, 25, ""))
-    tx:SetString(label)
     local function stop()
         if b._holdTask then
             safe(function() b._holdTask:Cancel() end)
@@ -421,6 +453,10 @@ local function mkHoldBtn(parent, x, y, w, h, label, fn, tint, rate)
     b.OnLoseFocus = function(s, ...)
         stop()
         if og then return og(s, ...) end
+    end
+    -- Click still fires one step (StandardButton path)
+    if b.SetOnClick then
+        b:SetOnClick(function() safe(fn) end)
     end
     return b
 end
@@ -627,7 +663,7 @@ local BP = Class(Screen, function(self)
 
     mkBox(self.root, 0, -40, 590, 600, .48)
     mkBox(self.root, 0, 210, 574, 58, .62)
-    self.title = mkText(self.root, 0, 210, 26, "BUTTON PLACER  ·  DRAG HERE", 520, { 1, .84, .45, 1 })
+    self.title = mkText(self.root, 0, 210, 26, "BUTTON PLACER  ·  DRAG HERE", 520, UICOLOURS.GOLD_SELECTED, HEADERFONT)
 
     mkBtn(self.root, -245, 150, 56, 48, "<", function() self:Select(-1) end)
     self.name = mkText(self.root, 0, 150, 18, "Scanning...", 420, { .94, .96, 1, 1 })

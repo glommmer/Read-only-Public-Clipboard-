@@ -206,12 +206,42 @@
   },
   {
     "id": "mx5k5k7b7auf",
-    "text": "Deleted old (8)s and moved 12 Autorun as the new 8. Hopefully, this will avoid people installing cmds that require Autorun: 12 AQ Fertilize, 21 Autohitch",
+    "text": "Deleted old (8)s and moved 12 Autorun as the new 8. Hopefully, this will avoid people installing cmds that require Autorun: 12 AQ, 21 Autohitch",
     "ts": 1796181609863
   },
   {
     "id": "mx5kitsvobw5",
     "text": "Updated (15) Optional from being auto-installed with spellwheel cmd.",
     "ts": 1796182228831
+  },
+  {
+    "id": "mx5whtzvwct4",
+    "text": "Fix (8.2) from trying to peak while riding",
+    "ts": 1796202337819
+  },
+  {
+    "id": "mx5wiysniidk",
+    "text": "Update chatscreen buttons positions to make placer positions more stable",
+    "ts": 1796202390695
+  },
+  {
+    "id": "mx66r1b77s9f",
+    "text": "Updated (0) UI Look. Tried to use CurlyWindow but they dont stretch? idk. Well this is more readable and closer to the DST UI.",
+    "ts": 1796219563363
+  },
+  {
+    "id": "mx66vjbainq6",
+    "text": "New Delete(Del) buttons. Used to cleanup cmds. Sample: \nUse the new Del button on a cmd you installed that has been reported to be updated. then Install again. Your button positions are safe in a different file.",
+    "ts": 1796219773318
+  },
+  {
+    "id": "mx66xqmoqfg4",
+    "text": "Updated (22) Brightshade spawner to fix minor conflicts",
+    "ts": 1796219876112
+  },
+  {
+    "id": "mx673utiq6iq",
+    "text": "Refactored (12) AQ Fertilize+Pickup It works for pickup but there's a slight delay after picking up for now. Its 12 parts, use 0 to install.",
+    "ts": 1796220161478
   }
 ]

@@ -17,15 +17,30 @@ local Text = require "widgets/text"
 local Image = require "widgets/image"
 local ImageButton = require "widgets/imagebutton"
 
-local TEST_BASE = rawget(_G, "MW_TB") or "http://192.168.254.143:8080/"
-local JSON_URL = rawget(_G, "MW_TJ") or (TEST_BASE:gsub("/+$", "") .. "/contents.json")
-local DIM = rawget(_G, "MW_CSA") or .18 -- keep the game visible behind the command screen
-local NL = string.char(10)
-
 local function pc(f, ...)
     local ok, res = pcall(f, ...)
     return ok and res or nil
 end
+
+-- Prefer official DST templates when present; fall back cleanly on mobile.
+local TEMPLATES = pc(function() return require "widgets/redux/templates" end)
+local UICOLOURS = rawget(_G, "UICOLOURS") or {
+    GOLD = {1, .8, .2, 1},
+    GOLD_SELECTED = {1, .84, .3, 1},
+    GOLD_UNIMPORTANT = {.8, .7, .5, 1},
+    GOLD_CLICKABLE = {.9, .75, .35, 1},
+    WHITE = {1, 1, 1, 1},
+    GREY = {.7, .7, .7, 1},
+    BLACK = {0, 0, 0, 1},
+}
+local HEADERFONT = rawget(_G, "HEADERFONT") or UIFONT
+local CHATFONT = rawget(_G, "CHATFONT") or UIFONT
+local BODYTEXTFONT = rawget(_G, "BODYTEXTFONT") or UIFONT
+
+local TEST_BASE = rawget(_G, "MW_TB") or "http://192.168.254.143:8080/"
+local JSON_URL = rawget(_G, "MW_TJ") or (TEST_BASE:gsub("/+$", "") .. "/contents.json")
+local DIM = rawget(_G, "MW_CSA") or .18 -- keep the game visible behind the command screen
+local NL = string.char(10)
 
 local function say(m, q)
     local f = rawget(_G, "MW_P")
@@ -473,6 +488,38 @@ local function enablePis(c, pis)
     return #moved
 end
 
+-- delete every saved copy (enabled and disabled) of the given parts; shared lines stay while another enabled clip uses them
+local function deletePis(c, pis)
+    local function keep(o)
+        for _, x in ipairs(o.all or { o.pi }) do
+            local oc = D.P[x].c
+            if oc ~= c.i and status(D.clips[oc]) == "on" then return true end
+        end
+    end
+    local m1, m2
+    m1, D.macro = takeOwned(D.macro, D.mo, pis, keep)
+    m2, D.off = takeOwned(D.off, D.oo, pis, keep)
+    reindex()
+    save()
+    return #m1 + #m2
+end
+
+-- slots that are neither enabled nor disabled; "placer" = every one of them is a button part the placer rewrites
+local function missingInfo(c)
+    local n, allp = 0, true
+    for _, sl in ipairs(c.slots) do
+        if not sl.opt then
+            local a, b = slotState(sl)
+            if not a and not b then
+                n = n + 1
+                local p = D.P[sl.pis[1]].part
+                if not (p and p.placer == true) then allp = false end
+            end
+        end
+    end
+    return n, n > 0 and allp
+end
+
 local function installPart(c, pi)
     insertLine(D.P[pi].line, c.i)
     save()
@@ -592,29 +639,39 @@ local DEPRIORITIZE = {
     ["29"] = true,
 }
 
-local function mkText(parent, x, y, size, str, w, left, col)
-    local t = parent:AddChild(Text(UIFONT, size, ""))
+local function mkText(parent, x, y, size, str, w, left, col, font)
+    local t = parent:AddChild(Text(font or CHATFONT, size, ""))
     t:SetPosition(x, y)
     if w then
         pc(function() t:SetRegionSize(w, size + 16) end)
         if left then pc(function() t:SetHAlign(ANCHOR_LEFT) end) end
     end
     if col then
-        pc(function() t:SetColour(col[1], col[2], col[3], col[4]) end)
+        pc(function() t:SetColour(col[1], col[2], col[3], col[4] or 1) end)
     end
     t:SetString(str)
     return t
 end
 
+-- Prefer official StandardButton (gold DST look). Fallback = warm parchment square.
 local function mkBtn(parent, x, y, w, h, str, fn, tint)
-    local b = parent:AddChild(ImageButton("images/global.xml", "square.tex", "square.tex", "square.tex"))
+    local b, t
+    if TEMPLATES and TEMPLATES.StandardButton then
+        b = parent:AddChild(TEMPLATES.StandardButton(fn, str, {w, h}))
+        b:SetPosition(x, y)
+        return b, b.text
+    end
+    b = parent:AddChild(ImageButton("images/global.xml", "square.tex", "square.tex", "square.tex"))
     b:SetPosition(x, y)
     if b.image then
         b.image:ScaleToSize(w, h)
-        b.image:SetTint(tint and tint[1] or .22, tint and tint[2] or .26, tint and tint[3] or .33, tint and tint[4] or 1)
+        local r, g, bl, a = .42, .32, .18, 1
+        if tint then r, g, bl, a = tint[1], tint[2], tint[3], tint[4] or 1 end
+        b.image:SetTint(r, g, bl, a)
     end
-    local t = b:AddChild(Text(UIFONT, 23, ""))
+    t = b:AddChild(Text(CHATFONT, 22, ""))
     t:SetString(str)
+    pc(function() t:SetColour(UICOLOURS.GOLD_SELECTED[1], UICOLOURS.GOLD_SELECTED[2], UICOLOURS.GOLD_SELECTED[3], 1) end)
     b:SetOnClick(fn)
     return b, t
 end
@@ -647,53 +704,57 @@ local CS = Class(Screen, function(self)
     r:SetHAnchor(ANCHOR_MIDDLE)
     r:SetScaleMode(SCALEMODE_PROPORTIONAL)
 
-    -- the card starts well below the top edge so the engine's pause text stays clear
-    mkBox(r, 0, -45, 1236, 612, .30, .35, .44, 1)
-    mkBox(r, 0, -45, 1224, 600, .10, .12, .16, .96)
-    mkBox(r, 0, 220, 1224, 70, .14, .17, .23, 1)
+    -- Framed panel built from layers so it can be any width (CurlyWindow clamps & scales 0.7).
+    -- Outer rim (gold-brown) + inner fill + top bar. Dim overlay above is unchanged.
+    local PW, PH = 1240, 600          -- full panel size
+    local PX, PY = 0, -40            -- center position
+    mkBox(r, PX, PY, PW + 16, PH + 16, .55, .42, .22, 1)   -- outer gold rim
+    mkBox(r, PX, PY, PW + 8,  PH + 8,  .28, .20, .12, 1)   -- mid border
+    mkBox(r, PX, PY, PW,     PH,      .14, .10, .07, .97) -- main fill
+    mkBox(r, PX, PY + PH/2 - 36, PW - 8, 64, .22, .16, .10, 1) -- top bar
 
-    mkText(r, -335, 231, 28, "starvedSteve's Macro Manager", 500, true, { 1, .84, .45, 1 })
-    mkText(r, -335, 203, 16, JSON_URL, 500, true, { .7, .76, .84, 1 })
+    -- Title inside the top bar (left). Filters + actions share the same bar.
+    mkText(r, -400, 232, 24, "starvedSteve's Macro Manager", 380, true, UICOLOURS.GOLD_SELECTED, HEADERFONT)
+mkText(r, -400, 208, 14, JSON_URL, 380, true, UICOLOURS.GOLD_UNIMPORTANT, CHATFONT)
 
-    -- Individual filter chips (one tap each — no cycling)
+    -- Individual filter chips
     self.filtBtns = {}
     local filtLayout = {
         { "all", "All" }, { "on", "On" }, { "off", "Off" },
         { "none", "None" }, { "partial", "Part" }, { "tool", "Tools" },
     }
-    local fW, fH, fGap = 78, 36, 5
+    local fW, fH, fGap = 72, 34, 4
     local fTotal = #filtLayout * fW + (#filtLayout - 1) * fGap
-    local fX0 = -20 - fTotal / 2
+    local fX0 = 40 - fTotal / 2
     for i, pair in ipairs(filtLayout) do
         local key, lab = pair[1], pair[2]
         local fi = i
         local bx = fX0 + (i - 1) * (fW + fGap)
-        local b, bt = mkBtn(r, bx, 220, fW, fH, lab, function()
+        local b, bt = mkBtn(r, bx, 222, fW, fH, lab, function()
             self.fi = fi
             self.top = 1
             self:Refresh()
-        end, { .18, .22, .28, 1 })
+        end, { .32, .24, .14, 1 })
         self.filtBtns[i] = { btn = b, text = bt, key = key }
-
         if b.SetFocusScale then b:SetFocusScale(1, 1, 1) end
         b.OnGainFocus = function() end
         b.OnLoseFocus = function() end
         b:SetScale(1)
     end
 
-    mkBtn(r, 375, 220, 130, 48, "Run Macro", function()
+    mkBtn(r, 390, 222, 120, 44, "Run Macro", function()
         self:RunRunner()
-    end, { .2, .34, .25, 1 })
+    end, { .25, .38, .22, 1 })
 
-    mkBtn(r, 515, 220, 130, 48, "Close", function()
+    mkBtn(r, 520, 222, 110, 44, "Close", function()
         TheFrontEnd:PopScreen()
-    end, { .42, .2, .22, 1 })
+    end, { .45, .22, .20, 1 })
 
-    -- scrollbar sits to the right of the rows
+    -- scrollbar inside the right rim; Del stays left of it with a gap
     local th = ROWH * PER - 6
     local ty = (Y0 + (Y0 - (PER - 1) * ROWH)) / 2
-    self.track = mkBox(r, 590, ty, 10, th, .18, .21, .27, 1)
-    self.thumb = mkBox(r, 590, ty, 10, 60, .55, .62, .75, 1)
+    self.track = mkBox(r, 600, ty, 10, th, .30, .24, .16, 1)
+    self.thumb = mkBox(r, 600, ty, 10, 60, .70, .58, .35, 1)
 
     mkBtn(r, -170, -268, 140, 46, "Up", function() self:Scroll(-PER + 1) end)
     mkBtn(r, 170, -268, 140, 46, "Down", function() self:Scroll(PER - 1) end)
@@ -717,7 +778,7 @@ local CS = Class(Screen, function(self)
     local rowpx = math.max(1, ROWH * scale)
     local trackH = ROWH * PER - 6
     local trackY = (Y0 + (Y0 - (PER - 1) * ROWH)) / 2
-    local trackX = W / 2 + 590 * scale
+    local trackX = W / 2 + 600 * scale
     local yTop = H / 2 + (trackY + trackH / 2) * scale
     local yBot = H / 2 + (trackY - trackH / 2) * scale
     local function clamp(v, lo, hi) return math.max(lo, math.min(hi, v)) end
@@ -947,12 +1008,12 @@ function CS:Refresh()
             local on = (i == self.fi)
             if fb.btn and fb.btn.image then
                 pc(function()
-                    fb.btn.image:SetTint(on and .30 or .18, on and .45 or .22, on and .28 or .28, 1)
+                    fb.btn.image:SetTint(on and .48 or .32, on and .36 or .24, on and .18 or .14, 1)
                 end)
             end
             if fb.text then
                 pc(function()
-                    fb.text:SetColour(on and 1 or .75, on and 1 or .78, on and .85 or .82, 1)
+                    fb.text:SetColour(on and 1 or .82, on and .92 or .72, on and .55 or .45, 1)
                 end)
             end
         end
@@ -963,21 +1024,34 @@ function CS:Refresh()
     local h = math.max(30, th * math.min(1, PER / math.max(1, #L)))
     local frac = maxtop > 1 and (self.top - 1) / (maxtop - 1) or 0
     pc(function() self.thumb:ScaleToSize(10, h) end)
-    pc(function() self.thumb:SetPosition(590, ty + th / 2 - h / 2 - frac * (th - h)) end)
+    pc(function() self.thumb:SetPosition(600, ty + th / 2 - h / 2 - frac * (th - h)) end)
 end
 
--- shared columns: label | status | main button | Run   (all clear of the scrollbar at x=590)
-local function rowButtons(self, y, mainLabel, mainFn, runFn)
+-- shared columns: label | status | main | Run | Del
+-- Scrollbar at x=600; Del at 510 leaves a clear gap.
+local function rowButtons(self, y, mainLabel, mainFn, runFn, delFn)
     local rw = self.rw
-    local b1 = mkBtn(self.root, 345, y, 150, 48, mainLabel or "-", mainFn)
+    local b1 = mkBtn(self.root, 310, y, 140, 48, mainLabel or "-", mainFn)
     if not mainLabel then
         pc(function() b1:Disable() end)
-        if b1.image then b1.image:SetTint(.12, .12, .14, 1) end
+        if b1.image then b1.image:SetTint(.18, .14, .10, 1) end
     end
     rw[#rw + 1] = b1
     local b2, t2
-    b2, t2 = mkBtn(self.root, 490, y, 100, 48, "Run", function() runFn(t2) end, { .22, .36, .28, 1 })
+    b2, t2 = mkBtn(self.root, 425, y, 86, 48, "Run", function() runFn(t2) end, { .25, .38, .22, 1 })
     rw[#rw + 1] = b2
+    local b3, t3
+    b3, t3 = mkBtn(self.root, 510, y, 70, 48, "Del", function() if delFn then delFn(t3) end end, { .45, .22, .20, 1 })
+    if not delFn then
+        pc(function() b3:Disable() end)
+        if b3.image then b3.image:SetTint(.18, .14, .10, 1) end
+    end
+    rw[#rw + 1] = b3
+end
+
+local function TitleCase(s)
+    s = tostring(s):lower()
+    return (s:gsub("(%a)([%w']*)", function(a, rest) return a:upper()..rest end))
 end
 
 function CS:Row(i, e)
@@ -985,16 +1059,18 @@ function CS:Row(i, e)
     local y = Y0 - (i - 1) * ROWH
     local r, rw = self.root, self.rw
 
-    rw[#rw + 1] = mkBox(r, -17, y, 1140, 58, .16, .19, .25, .95)
-    local title = withHostTag(c.num .. "  " .. c.label, c.needsHost, 58)
-	rw[#rw + 1] = mkText(r, -264, y, 21, title, 620, true, { .95, .96, .98, 1 })
+    rw[#rw + 1] = mkBox(r, -10, y, 1180, 58, .20, .15, .10, .92)
+    local title = withHostTag(c.num .. " " .. TitleCase(c.label), c.needsHost)
+    rw[#rw + 1] = mkText(r, -290, y, 25, title, 600, true, { .96, .92, .82, 1 }, CHATFONT)
 
+    local miss, allp = 0, false
+    if s == "partial" then miss, allp = missingInfo(c) end
     local lab = s == "on" and (ch > 0 and "enabled (edited)" or "enabled")
         or s == "off" and "disabled"
         or s == "none" and "not installed"
-        or s == "partial" and ("partial " .. a .. "/" .. b)
+        or s == "partial" and (miss > 0 and (allp and "moved by btn placer" or ("missing " .. miss)) or ("partial " .. a .. "/" .. b))
         or "tool"
-    rw[#rw + 1] = mkText(r, 150, y, 21, lab, 200, nil, COL[s] or { .8, .8, .8, 1 })
+    rw[#rw + 1] = mkText(r, 125, y, #lab > 16 and 17 or 21, lab, 180, nil, COL[s] or { .8, .8, .8, 1 }, CHATFONT)
 
     local main = MAIN[s]
     if s == "partial" then
@@ -1002,9 +1078,11 @@ function CS:Row(i, e)
         for _, pi in ipairs(c.pis) do
             if D.po[pi] then anyoff = true end
         end
-        main = (a > 0 and not anyoff) and "Add missing" or nil
+        main = (a > 0 and not anyoff and not allp) and "Add missing" or nil
     end
-    rowButtons(self, y, main, function() self:Do(c) end, function(t) self:Run(c, t) end)
+    local canDel = s == "on" or s == "off" or s == "partial"
+    rowButtons(self, y, main, function() self:Do(c) end, function(t) self:Run(c, t) end,
+        canDel and function(t) self:Del(c, nil, t) end or nil)
 end
 
 -- sub-row for an Alternative / Remove / Optional part
@@ -1018,9 +1096,9 @@ function CS:XRow(i, e)
         off = (not on) and D.po[x.pi] and true or false
     end
 
-    rw[#rw + 1] = mkBox(r, -17, y, 1140, 58, .12, .15, .20, .95)
-    local xtitle = withHostTag("> " .. tostring(x.p.label or x.kind), partNeedsHost(x.p), 56)
-	rw[#rw + 1] = mkText(r, -235, y, 20, xtitle, 580, true, { .82, .86, .92, 1 })
+    rw[#rw + 1] = mkBox(r, -10, y, 1180, 58, .16, .12, .08, .92)
+    local xtitle = withHostTag("> " .. tostring(x.p.label or x.kind), partNeedsHost(x.p))
+    rw[#rw + 1] = mkText(r, -260, y, 20, xtitle, 540, true, { .88, .82, .70, 1 }, CHATFONT)
 
     local lab, col, main
     if x.kind == "alternative" and x.pi then
@@ -1034,8 +1112,9 @@ function CS:XRow(i, e)
     else
         lab, col, main = "one-shot", COL.tool, nil
     end
-    rw[#rw + 1] = mkText(r, 150, y, 21, lab, 200, nil, col)
-    rowButtons(self, y, main, function() self:DoX(c, x) end, function(t) self:RunX(c, x, t) end)
+    rw[#rw + 1] = mkText(r, 125, y, 21, lab, 180, nil, col, CHATFONT)
+    rowButtons(self, y, main, function() self:DoX(c, x) end, function(t) self:RunX(c, x, t) end,
+        (x.pi and (on or off)) and function(t) self:Del(c, x, t) end or nil)
 end
 
 function CS:Do(c)
@@ -1086,6 +1165,25 @@ function CS:Run(c, t)
     self.armed = nil
     self:Msg("Ran " .. run(c) .. " part(s) of " .. c.num)
     if t then pc(function() t:SetString("Run") end) end
+end
+
+function CS:Del(c, x, t)
+    local key = x or c
+    if self.darmed ~= key then
+        self.darmed = key
+        if t then pc(function() t:SetString("Sure?") end) end
+        self.inst:DoTaskInTime(3, function()
+            if self.darmed == key then
+                self.darmed = nil
+                if t then pc(function() t:SetString("Del") end) end
+            end
+        end)
+        return
+    end
+    self.darmed = nil
+    local n = deletePis(c, x and { x.pi } or c.pis)
+    self:Msg("Deleted " .. n .. " saved line(s)" .. (x and "" or (" of " .. c.num)) .. ".")
+    self:Refresh()
 end
 
 function CS:RunX(c, x, t)
