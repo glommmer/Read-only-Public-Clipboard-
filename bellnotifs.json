@@ -243,5 +243,15 @@
     "id": "mx673utiq6iq",
     "text": "Refactored (12) actionQ Fertilize, pickup and gather. Changed to a fainter tint",
     "ts": 1796220161478
+  },
+  {
+    "id": "mx7mq8g7gava",
+    "text": "Updated (29) Remove Moggles Nightvision tint by @Bokki1101. Removed from the manager deprio list and will appear after 28",
+    "ts": 1796306865991
+  },
+  {
+    "id": "mx7mulyewtsh",
+    "text": "Known gathering issues for actionQ fixes idk when.",
+    "ts": 1796307070118
   }
 ]

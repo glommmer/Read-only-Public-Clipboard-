@@ -856,12 +856,12 @@
   {
     "id": "clip-91",
     "number": "29",
-    "label": "REMOVE MOGGLES NIGHT TINT (WILL BREAK OTHER FITLERS ATM)",
+    "label": "REMOVE MOGGLES TINT (FIXED BY BOKKI1101)",
     "parts": [
       {
         "id": "part-91",
         "mode": "local",
-        "text": "local P=ThePlayer local PP=PostProcessor local m=getmetatable(PP).__index local function z() pcall(function() if m.SetColourCubeLerp then m.SetColourCubeLerp(PP,0,0) end if m.SetOverlayBlend then m.SetOverlayBlend(PP,0) end end) end for _,n in ipairs{[[SetColourCubeLerp]],[[SetColourCubeData]],[[SetOverlayBlend]]} do if m[n] then m[n]=function()end end end z() if P and not P._mogz then P._mogz=P:DoPeriodicTask(0,z) end --M",
+        "text": "local G=TheGlobalInstance if G.nm then G.nm:Cancel()end G.nm=G:DoPeriodicTask(FRAMES,function()local v=ThePlayer and ThePlayer.components.playervision if v and not v.nm then v.nm=true local o=v.UpdateCCTable v.UpdateCCTable=function(s)local f,n=s.forcenightvision,s.nightvision s.forcenightvision=false s.nightvision=false o(s)s.forcenightvision=f s.nightvision=n end v:UpdateCCTable()end PostProcessor:SetColourCubeLerp(1,0)end) --M",
         "placer": false
       }
     ]

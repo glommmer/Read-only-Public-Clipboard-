@@ -635,8 +635,7 @@ local DEPRIORITIZE = {
     ["0"] = true,
     ["11"] = true,
     ["11.2"] = true,
-    ["18"] = true,
-    ["29"] = true,
+    ["18"] = true
 }
 
 local function mkText(parent, x, y, size, str, w, left, col, font)
