@@ -241,7 +241,7 @@
   },
   {
     "id": "mx673utiq6iq",
-    "text": "Refactored (12) AQ Fertilize+Pickup It works for pickup but there's a slight delay after picking up for now. Its 12 parts, use 0 to install.",
+    "text": "Refactored (12) actionQ Fertilize, pickup and gather. Changed to a fainter tint",
     "ts": 1796220161478
   }
 ]
