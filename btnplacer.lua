@@ -26,6 +26,7 @@ local CHATFONT = rawget(_G, "CHATFONT") or UIFONT
 
 local STEPS = { 1, 5, 10, 25, 50 }
 local POS_KEY = "mw_bp_pos"
+local SCALE_KEY = "mw_bp_mult" -- per-button size MULTIPLIERS (label=mult of the button's own scale), apart from positions
 local NL = string.char(10)
 local ORANGE = { 1, .55, .12, 1 }
 local APPLY_MARK = "MW_BP_APPLY_V" -- present in the one-line apply snippet; also how an existing copy is recognised
@@ -33,7 +34,7 @@ local APPLY_MARK = "MW_BP_APPLY_V" -- present in the one-line apply snippet; als
 local APPLY_OLD = { "mw_bp_apply", "MW_BP_APPLY_V", "MW_BP_CHATHOOK" }
 local APPLY_OLD_HEAD = 'LTheSim:GetPersistentString("mw_bp_pos",function(ok,s)local t={}if ok and s then'
 
-local APPLY_SNIPPET = 'Lrawset(_G,"MW_BP_APPLY_V",4) TheSim:GetPersistentString("mw_bp_pos",function(ok,s)local t={}if ok and s then for line in s:gmatch("[^\\n]+") do local k,x,y=line:match("^([^=]+)=([%-%d%.]+),([%-%d%.]+)$") if k then t[k]={x=tonumber(x),y=tonumber(y)} end end end rawset(_G,"MW_BP_POS",t) local function isW(v) return v and type(v.SetPosition)=="function" and type(v.GetPosition)=="function" and v.parent end local function try(label,w) local o=(rawget(_G,"MW_BP_POS") or t)[label] if o and isW(w) then pcall(function() w:SetPosition(o.x,o.y) end) return true end end local function applyHUD() local P,n=ThePlayer,0 if not P then return 0 end for k,v in pairs(P) do if type(k)=="string" and k:sub(1,1)=="_" then if try(k,v) then n=n+1 end if type(v)=="table" and not isW(v) then for i,c in pairs(v) do if try(k.."["..tostring(i).."]",c) then n=n+1 end end end end end local C=P.HUD and P.HUD.controls if C then for _,k in ipairs{"MW_cb","hpb","ab","ab1","ab2","bl","bm","mm"} do if try("C."..k,C[k]) then n=n+1 end end if C.mm and try("C.mm",C.mm) then n=n+1 end local rr=C.right_root if rr and try("C.right_root.tt",rr.tt) then n=n+1 end end return n end applyHUD() local P=ThePlayer if P then P:DoTaskInTime(.4,applyHUD) P:DoTaskInTime(1.2,applyHUD) end local function applyChat(s) if not s then return end local function txt(n) local a if n.GetText then pcall(function() a=n:GetText() end) end if a and a~="" then return tostring(a) end local cnt,t=0,"" if n.children then for c in pairs(n.children) do cnt=cnt+1 local b if c.GetString then pcall(function() b=c:GetString() end) end if not b and c.GetText then pcall(function() b=c:GetText() end) end if b and b~="" and t=="" then t=tostring(b) end end end if cnt<=2 then return t end return "" end local PR={[s]=true} for _,k in ipairs({"root","screen_root","chat_queue_root","networkchatqueue","chat_edit"}) do if s[k] then PR[s[k]]=true end end local function place(label,w) if not PR[w] then try(label,w) end end if s.MW_bb then place("Chat.Fig",s.MW_bb) end for k,v in pairs(s) do if type(k)=="string" and k:sub(1,2)=="MW" and k~="MW_O" and k~="MW_BP_O" then place("Chat."..k,v) end end local function walk(n,d) if not n or d>14 then return end if isW(n) then local tx=txt(n) if tx:match("^Day%s*$") then place("Chat.Day",n) end if tx:lower():match("^close%s*$") then place("Chat.Close",n) end end if n.children then for c in pairs(n.children) do walk(c,d+1) end end end walk(s.root or s,0) end if not rawget(_G,"MW_BP_CHATHOOK") then local ok,CS=pcall(function() return require("screens/chatinputscreen") end) if ok and CS then rawset(_G,"MW_BP_CHATHOOK",true) CS.MW_BP_O=CS.MW_BP_O or CS._ctor CS._ctor=function(s,...) CS.MW_BP_O(s,...) local f=function() TheSim:GetPersistentString("mw_bp_pos",function(ok2,s2) if ok2 and s2 then local t2={} for line in s2:gmatch("[^\\n]+") do local k,x,y=line:match("^([^=]+)=([%-%d%.]+),([%-%d%.]+)$") if k then t2[k]={x=tonumber(x),y=tonumber(y)} end end rawset(_G,"MW_BP_POS",t2) end applyChat(s) end) end if s.inst then s.inst:DoTaskInTime(0,f) s.inst:DoTaskInTime(.2,f) s.inst:DoTaskInTime(.6,f) s.inst:DoTaskInTime(1.5,f) end end end end end) --M'
+local APPLY_SNIPPET = 'Lrawset(_G,"MW_BP_APPLY_V",6) TheSim:GetPersistentString("mw_bp_mult",function(o0,s0)local t0={}if o0 and s0 then for l in s0:gmatch("[^\\n]+") do local k,v=l:match("^([^=]+)=([%d%.]+)$") if k then t0[k]=tonumber(v) end end end rawset(_G,"MW_BP_SCALE",t0) end) TheSim:GetPersistentString("mw_bp_pos",function(ok,s)local t={}if ok and s then for line in s:gmatch("[^\\n]+") do local k,x,y=line:match("^([^=]+)=([%-%d%.]+),([%-%d%.]+)$") if k then t[k]={x=tonumber(x),y=tonumber(y)} end end end rawset(_G,"MW_BP_POS",t) local function isW(v) return v and type(v.SetPosition)=="function" and type(v.GetPosition)=="function" and v.parent end local function try(label,w) local o=(rawget(_G,"MW_BP_POS") or t)[label] local sc=(rawget(_G,"MW_BP_SCALE") or {})[label] if (o or sc) and isW(w) then if sc then pcall(function() local b=w.MW_bs if not b then b=(type(w.normal_scale)=="table" and w.normal_scale[1]) or w:GetScale().x w.MW_bs=b end local v=b*sc if type(w.normal_scale)=="table" then local fr=1 if type(w.focus_scale)=="table" and w.normal_scale[1]~=0 then fr=w.focus_scale[1]/w.normal_scale[1] end w.normal_scale={v,v,v} if type(w.focus_scale)=="table" then w.focus_scale={v*fr,v*fr,v*fr} end end w:SetScale(v,v,v) end) end if o then pcall(function() w:SetPosition(o.x,o.y) end) end return true end end local function applyHUD() local P,n=ThePlayer,0 if not P then return 0 end for k,v in pairs(P) do if type(k)=="string" and k:sub(1,1)=="_" then if try(k,v) then n=n+1 end if type(v)=="table" and not isW(v) then for i,c in pairs(v) do if try(k.."["..tostring(i).."]",c) then n=n+1 end end end end end local C=P.HUD and P.HUD.controls if C then for _,k in ipairs{"MW_cb","hpb","ab","ab1","ab2","bl","bm","mm"} do if try("C."..k,C[k]) then n=n+1 end end if C.mm and try("C.mm",C.mm) then n=n+1 end local rr=C.right_root if rr and try("C.right_root.tt",rr.tt) then n=n+1 end end return n end applyHUD() local P=ThePlayer if P then P:DoTaskInTime(.4,applyHUD) P:DoTaskInTime(1.2,applyHUD) end local function applyChat(s) if not s then return end local function txt(n) local a if n.GetText then pcall(function() a=n:GetText() end) end if a and a~="" then return tostring(a) end local cnt,t=0,"" if n.children then for c in pairs(n.children) do cnt=cnt+1 local b if c.GetString then pcall(function() b=c:GetString() end) end if not b and c.GetText then pcall(function() b=c:GetText() end) end if b and b~="" and t=="" then t=tostring(b) end end end if cnt<=2 then return t end return "" end local PR={[s]=true} for _,k in ipairs({"root","screen_root","chat_queue_root","networkchatqueue","chat_edit"}) do if s[k] then PR[s[k]]=true end end local function place(label,w) if not PR[w] then try(label,w) end end if s.MW_bb then place("Chat.Fig",s.MW_bb) end for k,v in pairs(s) do if type(k)=="string" and k:sub(1,2)=="MW" and k~="MW_O" and k~="MW_BP_O" then place("Chat."..k,v) end end local function walk(n,d) if not n or d>14 then return end if isW(n) then local tx=txt(n) if tx:match("^Day%s*$") then place("Chat.Day",n) end if tx:lower():match("^close%s*$") then place("Chat.Close",n) end end if n.children then for c in pairs(n.children) do walk(c,d+1) end end end walk(s.root or s,0) end if not rawget(_G,"MW_BP_CHATHOOK") then local ok,CS=pcall(function() return require("screens/chatinputscreen") end) if ok and CS then rawset(_G,"MW_BP_CHATHOOK",true) CS.MW_BP_O=CS.MW_BP_O or CS._ctor CS._ctor=function(s,...) CS.MW_BP_O(s,...) local f=function() TheSim:GetPersistentString("mw_bp_pos",function(ok2,s2) if ok2 and s2 then local t2={} for line in s2:gmatch("[^\\n]+") do local k,x,y=line:match("^([^=]+)=([%-%d%.]+),([%-%d%.]+)$") if k then t2[k]={x=tonumber(x),y=tonumber(y)} end end rawset(_G,"MW_BP_POS",t2) end applyChat(s) end) end if s.inst then s.inst:DoTaskInTime(0,f) s.inst:DoTaskInTime(.2,f) s.inst:DoTaskInTime(.6,f) s.inst:DoTaskInTime(1.5,f) end end end end end) --M'
 
 
 -- Human labels (command-ish names) while still showing the real key.
@@ -123,6 +124,73 @@ rawset(_G, "MW_Pos", function(key, dx, dy)
     if o and o.x and o.y then return o.x, o.y end
     return dx, dy
 end)
+
+---------------------------------------------------------------- sizes (scale overrides)
+local function parseScale(s)
+    local t = {}
+    if type(s) ~= "string" or s == "" then return t end
+    for line in s:gmatch("[^\n]+") do
+        local k, v = line:match("^([^=]+)=([%d%.]+)$")
+        if k and tonumber(v) then t[k] = tonumber(v) end
+    end
+    return t
+end
+
+local function saveScale(t)
+    local lines = {}
+    for k, v in pairs(t) do
+        if type(v) == "number" and v > 0 then lines[#lines + 1] = string.format("%s=%.3f", k, v) end
+    end
+    table.sort(lines)
+    TheSim:SetPersistentString(SCALE_KEY, table.concat(lines, "\n"), false)
+    rawset(_G, "MW_BP_SCALE", t)
+end
+
+local function loadScale(onDone)
+    TheSim:GetPersistentString(SCALE_KEY, function(ok, s)
+        local t = (ok and s) and parseScale(s) or {}
+        rawset(_G, "MW_BP_SCALE", t)
+        if onDone then onDone(t) end
+    end)
+    if not rawget(_G, "MW_BP_SCALE") then rawset(_G, "MW_BP_SCALE", {}) end
+end
+
+local function scaleOf(w)
+    local sc = safe(function() return w:GetScale() end)
+    return sc and sc.x or nil
+end
+
+-- The button's own size, recorded ONCE PER WIDGET (a rebuilt widget gets a fresh one). ImageButtons grow on
+-- focus, so their real base is normal_scale, not the live scale (that was the "bigger on every save" bug).
+local function baseOf(label, w)
+    if not w.MW_bs then
+        local ns = type(w.normal_scale) == "table" and w.normal_scale[1] or nil
+        w.MW_bs = ns or scaleOf(w) or 1
+    end
+    return w.MW_bs
+end
+
+-- SetScale that also survives the button's focus/unfocus scale reset
+local function setScaleOn(w, v)
+    if type(w.normal_scale) == "table" then
+        local fr = 1
+        if type(w.focus_scale) == "table" and w.normal_scale[1] ~= 0 then fr = w.focus_scale[1] / w.normal_scale[1] end
+        w.normal_scale = { v, v, v }
+        if type(w.focus_scale) == "table" then w.focus_scale = { v * fr, v * fr, v * fr } end
+    end
+    w:SetScale(v, v, v)
+end
+
+local function applyScaleTo(label, w)
+    local t = rawget(_G, "MW_BP_SCALE")
+    local m = t and t[label]
+    if m and w and w.SetScale then
+        local base = baseOf(label, w)
+        w.MW_mult = m
+        return pcall(function() setScaleOn(w, base * m) end)
+    end
+    return false
+end
 
 ---------------------------------------------------------------- widget filters
 local function isWidget(v)
@@ -328,18 +396,24 @@ rawset(_G, "MW_ApplyPos", function(opts)
     local n = 0
     for _, item in ipairs(collect(opts)) do
         local o = t[item.label]
+        local hit = false
         if o and o.x and o.y then
-            if pcall(function() item.widget:SetPosition(o.x, o.y) end) then n = n + 1 end
+            if pcall(function() item.widget:SetPosition(o.x, o.y) end) then hit = true end
         end
+        if applyScaleTo(item.label, item.widget) then hit = true end
+        if hit then n = n + 1 end
     end
     -- Also try direct known HUD paths (works even if collect filters change)
     local P = rawget(_G, "ThePlayer")
     if P then
         local function try(label, w)
             local o = t[label]
+            local hit = false
             if o and w and w.SetPosition then
-                if pcall(function() w:SetPosition(o.x, o.y) end) then n = n + 1 end
+                if pcall(function() w:SetPosition(o.x, o.y) end) then hit = true end
             end
+            if w and applyScaleTo(label, w) then hit = true end
+            if hit then n = n + 1 end
         end
         for k, v in pairs(P) do
             if type(k) == "string" and k:sub(1, 1) == "_" then
@@ -362,6 +436,7 @@ rawset(_G, "MW_ApplyPos", function(opts)
 end)
 
 loadPos()
+loadScale()
 
 ---------------------------------------------------------------- UI helpers
 local function mkText(parent, x, y, size, str, width, colour, font)
@@ -665,9 +740,9 @@ local BP = Class(Screen, function(self)
     mkBox(self.root, 0, 210, 574, 58, .62)
     self.title = mkText(self.root, 0, 210, 26, "BUTTON PLACER  ·  DRAG HERE", 520, UICOLOURS.GOLD_SELECTED, HEADERFONT)
 
-    mkBtn(self.root, -245, 150, 56, 48, "<", function() self:Select(-1) end)
-    self.name = mkText(self.root, 0, 150, 18, "Scanning...", 420, { .94, .96, 1, 1 })
-    mkBtn(self.root, 245, 150, 56, 48, ">", function() self:Select(1) end)
+    mkBtn(self.root, -155, 150, 52, 44, "<", function() self:Select(-1) end)
+    self.name = mkText(self.root, 0, 150, 18, "Scanning...", 240, { .94, .96, 1, 1 })
+    mkBtn(self.root, 155, 150, 52, 44, ">", function() self:Select(1) end)
 
     mkBtn(self.root, -135, 85, 64, 44, "-", function() self:ChangeStep(-1) end)
     self.stepText = mkText(self.root, 0, 85, 22, "Step: 25 px", 190, { 1, .88, .55, 1 })
@@ -697,36 +772,118 @@ local BP = Class(Screen, function(self)
         self:Update()
     end, { .22, .30, .40, 1 })
 
+    -- Size slider (right side, vertical). Sizes are saved like positions (mw_bp_scale) and re-applied at startup.
+    self.sl = { x = 258, y = -10, h = 220 }
+    self.slTrack = mkBox(self.root, self.sl.x, self.sl.y, 10, self.sl.h, .85)
+    local mid = mkBox(self.root, self.sl.x, self.sl.y, 28, 2, .95)
+    safe(function() mid:SetTint(UICOLOURS.GOLD[1], UICOLOURS.GOLD[2], UICOLOURS.GOLD[3], .9) end)
+    self.slHandle = self.root:AddChild(Image("images/global.xml", "square.tex"))
+    self.slHandle:ScaleToSize(22, 12)
+    -- solid gold/yellow so it reads clearly on the dark track
+    self.slHandle:SetTint(1, .82, .18, 1)
+    for i, ch in ipairs({ "S", "I", "Z", "E" }) do
+        mkText(self.root, 222, self.sl.y + 39 - (i - 1) * 26, 20, ch, 30, UICOLOURS.GOLD_SELECTED, HEADERFONT)
+    end
+    self.slVal = mkText(self.root, self.sl.x, self.sl.y + self.sl.h / 2 + 12, 17, "x1.00", 90, { 1, .88, .55, 1 })
+    self.slOne = mkBtn(self.root, self.sl.x, self.sl.y - self.sl.h / 2 - 30, 70, 34, "1x", function() self:SetSizeMult(1) end, { .22, .30, .40, 1 })
+
     self.dragState = {}
-    local scale = (sh or 720) / 720 * fit
-    local function projectTitle()
+    -- Touch coords: pixels, origin bottom-left (finger up = larger y) — same model as the working list scroller.
+    -- Map design space → screen with min(W/1280, H/720) * fit (no GetWorldPosition; that coord space broke hits).
+    local function clamp01(v)
+        if v < 0 then return 0 end
+        if v > 1 then return 1 end
+        return v
+    end
+    -- Pixels per panel unit. Measured from the live widgets (works whatever scale rule the screen uses:
+    -- phone, iPad, rotated); only if the measurement looks wrong does it fall back to the screen height rule.
+    local function wpos(w) return safe(function() return w:GetWorldPosition() end) end
+    local function uiScale()
+        local W, H = TheSim:GetScreenSize()
+        W, H = W or self.sw or 1280, H or self.sh or 720
+        self.sw, self.sh = W, H
+        local fit = self.uiFit or 1
+        local cand = (H / 720) * fit
+        local lo = math.min(cand, math.min(W / 1280, H / 720) * fit)
+        local hi = math.max(cand, math.min(W / 1280, H / 720) * fit)
+        local a, b = self.slTrack and wpos(self.slTrack), self.slOne and wpos(self.slOne)
+        if a and b and a.y and b.y then
+            local kk = math.abs(a.y - b.y) / (self.sl.h / 2 + 30)
+            if kk >= lo * .6 and kk <= hi * 1.4 then return kk, W, H, a end
+        end
+        return cand, W, H, nil
+    end
+    -- Where the panel point (lx, ly) is on screen, in touch pixels (origin bottom-left)
+    local function toScreen(lx, ly)
+        local k, W, H, a = uiScale()
         local rp = self.root:GetPosition()
-        local cx = (self.sw or 1280) / 2
-        local cy = (self.sh or 720) / 2
-        return cx + rp.x * scale, cy - rp.y * scale - 210 * scale
+        local rx, ry = rp and rp.x or 0, rp and rp.y or 0
+        local ex, ey = W / 2 + (rx + lx) * k, H / 2 + (ry + ly) * k
+        if a then
+            -- trust the live world position if it matches the formula's centre (same pixel space)
+            local ax, ay = a.x + (lx - self.sl.x) * k, a.y + (ly - self.sl.y) * k
+            if math.abs(ax - ex) < H * .08 and math.abs(ay - ey) < H * .08 then return ax, ay, k, H end
+        end
+        return ex, ey, k, H
+    end
+    local function trackScreen()
+        local sx, yTop, k, H = toScreen(self.sl.x, self.sl.y + self.sl.h / 2)
+        local _, yBot = toScreen(self.sl.x, self.sl.y - self.sl.h / 2)
+        return sx, yTop, yBot, k, H
+    end
+    local function projectTitle()
+        local tx, ty, k = toScreen(0, 210)
+        return tx, ty, k
     end
     local function inTitle(x, y)
-        local tx, ty = projectTitle()
-        local halfW, halfH = 290 * scale, 36 * scale
-        if math.abs(x - tx) <= halfW and math.abs(y - ty) <= halfH then return true, false end
-        local fy = (self.sh or 720) - y
-        if math.abs(x - tx) <= halfW and math.abs(fy - ty) <= halfH then return true, true end
-        return false, false
+        local tx, ty, k = projectTitle()
+        local halfW, halfH = 290 * k, 36 * k
+        return math.abs(x - tx) <= halfW and math.abs(y - ty) <= halfH
+    end
+    local function inSlider(x, y)
+        local sx, yTop, yBot, k, H = trackScreen()
+        -- finger-sized: at least ~3.5% of the screen height each side, so it grabs on any screen
+        local padX, padY = math.max(26 * k, H * .035), math.max(16 * k, H * .025)
+        local lo, hi = math.min(yBot, yTop), math.max(yBot, yTop)
+        return math.abs(x - sx) <= padX and y >= lo - padY and y <= hi + padY
+    end
+    self.dragSlider = function(x, y)
+        local _, yTop, yBot = trackScreen()
+        local span = yTop - yBot
+        if math.abs(span) < 1 then return end
+        -- finger at top of track (larger y) → t=1 (biggest); bottom → t=0
+        local t = clamp01((y - yBot) / span)
+        self:SetSizeT(t)
+    end
+    self.clearDrag = function()
+        for k in pairs(self.dragState) do self.dragState[k] = nil end
     end
     self.touchHandlers = {
         TheInput:AddTouchStartHandler(function(i, x, y)
-            local hit, flipped = inTitle(x, y)
-            if hit then
+            -- drop any stale drag for this finger (missed touch-end can brick the slider)
+            self.dragState[i] = nil
+            if inTitle(x, y) then
                 local rp = self.root:GetPosition()
-                self.dragState[i] = { x = x, y = y, rx = rp.x, ry = rp.y, flip = flipped }
+                local k = uiScale()
+                self.dragState[i] = { x = x, y = y, rx = rp.x, ry = rp.y, k = k }
+                return
+            end
+            if inSlider(x, y) and self:Current() then
+                self.dragState[i] = { slider = true }
+                self.dragSlider(x, y)
             end
         end),
         TheInput:AddTouchMoveHandler(function(i, x, y)
             local d = self.dragState[i]
             if not d then return end
+            if d.slider then
+                if not self:Current() then self.dragState[i] = nil return end
+                self.dragSlider(x, y)
+                return
+            end
+            local k = d.k or uiScale()
             local dx, dy = x - d.x, y - d.y
-            if d.flip then dy = -dy end
-            self.root:SetPosition(d.rx + dx / math.max(.01, scale), d.ry - dy / math.max(.01, scale))
+            self.root:SetPosition(d.rx + dx / math.max(.01, k), d.ry + dy / math.max(.01, k))
         end),
         TheInput:AddTouchEndHandler(function(i) self.dragState[i] = nil end),
     }
@@ -756,8 +913,15 @@ function BP:ResetCurrent()
     end
     local t = rawget(_G, "MW_BP_POS") or {}
     local o = t[item.label]
+    -- size goes back to the saved size (or the button's own size if none is saved)
+    local st = rawget(_G, "MW_BP_SCALE") or {}
+    local mult = st[item.label] or 1
+    item.widget.MW_mult = mult
+    pcall(function() setScaleOn(item.widget, baseOf(item.label, item.widget) * mult) end)
     if not o then
-        self.posText:SetString("No saved position for " .. item.label .. ".")
+        updateTracers(self)
+        self:Update()
+        self.posText:SetString("No saved position for " .. item.label .. " (size reset).")
         return
     end
     local ok = pcall(function() item.widget:SetPosition(o.x, o.y) end)
@@ -962,6 +1126,8 @@ function BP:ToggleChat()
 end
 
 function BP:Select(delta)
+    -- drop any in-progress slider/panel drag so size does not jump on the newly selected button
+    if self.clearDrag then self.clearDrag() end
     local n = #self.targets
     if n > 0 then self.index = ((self.index - 1 + delta) % n) + 1 end
     self:Update()
@@ -970,6 +1136,55 @@ end
 function BP:ChangeStep(delta)
     self.stepIndex = math.max(1, math.min(#STEPS, self.stepIndex + delta))
     self:Update()
+end
+
+local SIZE_MIN, SIZE_MAX = .4, 2.5
+
+-- current size as a multiple of the button's own scale (1 = untouched)
+function BP:SizeMult()
+    local item = self:Current()
+    if not item then return nil end
+    if item.widget.MW_mult then return item.widget.MW_mult end
+    local base = baseOf(item.label, item.widget)
+    local cur = scaleOf(item.widget)
+    if not cur or not base or base <= 0 then return nil end
+    return cur / base
+end
+
+function BP:SetSizeMult(m)
+    local item = self:Current()
+    if not item then return end
+    m = math.max(SIZE_MIN, math.min(SIZE_MAX, m))
+    local base = baseOf(item.label, item.widget)
+    local ok = pcall(function()
+        setScaleOn(item.widget, base * m)
+        item.widget.MW_mult = m
+    end)
+    if not ok then
+        self.posText:SetString("Could not resize this widget.")
+        return
+    end
+    updateTracers(self)
+    self:UpdateSlider()
+end
+
+function BP:SetSizeT(t)
+    t = math.max(0, math.min(1, t))
+    self:SetSizeMult(SIZE_MIN * (SIZE_MAX / SIZE_MIN) ^ t)
+end
+
+function BP:UpdateSlider()
+    if not self.slHandle then return end
+    local m = self:SizeMult()
+    if not m then
+        self.slHandle:Hide()
+        self.slVal:SetString("")
+        return
+    end
+    local t = math.log(math.max(SIZE_MIN, math.min(SIZE_MAX, m)) / SIZE_MIN) / math.log(SIZE_MAX / SIZE_MIN)
+    self.slHandle:Show()
+    self.slHandle:SetPosition(self.sl.x, self.sl.y - self.sl.h / 2 + t * self.sl.h)
+    self.slVal:SetString(string.format("x%.2f", m))
 end
 
 function BP:Nudge(dx, dy)
@@ -1009,6 +1224,16 @@ function BP:SavePos()
             end
         end
         savePos(t)
+        TheSim:GetPersistentString(SCALE_KEY, function(oks, ss)
+            local st = (oks and ss and ss ~= "") and parseScale(ss) or (rawget(_G, "MW_BP_SCALE") or {})
+            for _, item in ipairs(self.targets) do
+                local m = item.widget.MW_mult
+                if m then
+                    if math.abs(m - 1) > .01 then st[item.label] = m else st[item.label] = nil end
+                end
+            end
+            saveScale(st)
+        end)
         ensureApplyInMacro(function(state, why)
             local extra = self.chatOn and " (incl. chat)" or ""
             -- verify: exactly one apply line, no broken pieces
@@ -1045,6 +1270,7 @@ function BP:Update()
     self.stepText:SetString("Step: " .. tostring(STEPS[self.stepIndex]) .. " px")
 
     if not item then
+        safe(function() self:UpdateSlider() end)
         clearHighlight(self)
         self.name:SetString("No HUD buttons found")
         self.posText:SetString("Run button commands first, then Rescan.")
@@ -1058,6 +1284,7 @@ function BP:Update()
         updateTracers(self)
     end
 
+    safe(function() self:UpdateSlider() end)
     local n = #self.targets
     self.name:SetString(string.format("%s  (%d/%d)", prettyName(item.label), self.index, n))
 

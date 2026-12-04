@@ -1033,7 +1033,7 @@ local function rowButtons(self, y, mainLabel, mainFn, runFn, delFn)
     local b1 = mkBtn(self.root, 310, y, 140, 48, mainLabel or "-", mainFn)
     if not mainLabel then
         pc(function() b1:Disable() end)
-        if b1.image then b1.image:SetTint(.18, .14, .10, 1) end
+        if b1.image then b1.image:SetTint(.55, .55, .55, 1) end
     end
     rw[#rw + 1] = b1
     local b2, t2
@@ -1043,7 +1043,7 @@ local function rowButtons(self, y, mainLabel, mainFn, runFn, delFn)
     b3, t3 = mkBtn(self.root, 510, y, 70, 48, "Del", function() if delFn then delFn(t3) end end, { .45, .22, .20, 1 })
     if not delFn then
         pc(function() b3:Disable() end)
-        if b3.image then b3.image:SetTint(.18, .14, .10, 1) end
+        if b3.image then b3.image:SetTint(.55, .55, .55, 1) end
     end
     rw[#rw + 1] = b3
 end
