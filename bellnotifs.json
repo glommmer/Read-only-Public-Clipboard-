@@ -250,8 +250,13 @@
     "ts": 1796427828492
   },
   {
-    "id": "mx9msfzcv4w2",
-    "text": "Test server version of AQ is even more broken when i tried to fix it so the live clipboard wont get updated for now",
-    "ts": 1796427901416
+    "id": "mxb675s71ttp",
+    "text": "Fixed (12) actionQ for faster gather and pickup. Pickup issues fixed atleast in my testing. I haven't added more features to it yet. Delete and reinstall to update, Use M9(Browser Macro Manager) to cleanup 2-4 residual cmds below the parts of 12(AQ). Delete can't safely target everything atm so it's more defensive so it doesn't delete unrecognized cmds edited by placer or such. Won't make a proper guide, but M9 should give you enough tools to figure it out yourself. Residual cmds have the same mentione like for this, fertilize, pickup, gather and variables. DONT delete the bottom miss at the end of your macro, that's the applier for btn placer positions and resize",
+    "ts": 1796520966919
+  },
+  {
+    "id": "mxb6c7t11fos",
+    "text": "Updated (27) Fig helper tweaked to have longer range and turn off toggle to actually turn off the updater so it doesn't eat frames in the bg",
+    "ts": 1796521202821
   }
 ]
